@@ -1,15 +1,24 @@
 # TekaBiblio
 
-Monorepo de gestion bibliotecaria (MVP) con API en NestJS y frontend en React.
+Producto full stack de **gestión bibliotecaria** (red de sedes): catálogo, préstamos, reservas, caja y panel staff, con roles y API propia.
 
-Estado actual:
-- API y web funcionales para demo y desarrollo.
-- Seguridad base aplicada (JWT bearer, validacion DTO, Helmet, rate limit en auth).
-- Pipeline de calidad y seguridad continua (quality gate en CI, SAST, dependency review, audit de dependencias, check CSP).
+**Demo en vivo:** [marcosyergagomez.com/tekabiblio](https://marcosyergagomez.com/tekabiblio)
+
+Monorepo con API NestJS, web React y asistente local (FastAPI + Ollama).
+
+## Qué incluye
+
+- Catálogo multi-sede con búsqueda, estilos, puntuación y modos de vista
+- Préstamos y reservas con alcance por rol
+- Login demo por perfiles: Admin Global, Admin Sede, Bibliotecario, Socio Oro
+- i18n ES/EN
+- Asistente conversacional local (sin API de pago) sobre el catálogo y vencimientos
+- Seguridad base: JWT bearer, validación DTO, Helmet, rate limit en auth
+- Quality gate en CI (lint, types, tests, e2e, SAST, dependency review, CSP)
 
 ## Arquitectura
 
-```
+```text
 TekaBiblio/
 ├─ apps/
 │  ├─ api/        # NestJS + MySQL
@@ -20,25 +29,25 @@ TekaBiblio/
 └─ pnpm-workspace.yaml
 ```
 
-## Stack real (implementado)
+## Stack
 
 - Backend: NestJS 11, TypeScript, mysql2
-- Frontend: React 18, Vite 5, react-router-dom 7, i18next con JSON
-- Base de datos: MySQL 8 (scripts SQL en `apps/api/database`)
-- Infra local: Docker Compose (db, api, web, assistant). phpMyAdmin queda en el profile `tools`
+- Frontend: React 18, Vite 5, react-router-dom 7, i18next
+- Base de datos: MySQL 8 (`apps/api/database`)
+- Infra local: Docker Compose (db, api, web, assistant). phpMyAdmin en el profile `tools`
 - Calidad: ESLint, TypeScript, Jest (API), Vitest (web)
 
-La API usa MySQL como unica fuente de datos en runtime. El doble en memoria solo existe para tests unitarios y para DB_DISABLE=1, que el arranque de produccion rechaza. Redis ya no forma parte del entorno local.
+La API usa MySQL como única fuente de datos en runtime. El doble en memoria solo existe para tests unitarios y para `DB_DISABLE=1`, que el arranque de producción rechaza.
 
 ## Requisitos
 
 - Node.js >= 20 < 21
-- Corepack habilitado (para pnpm)
-- Docker + Docker Compose (recomendado para entorno completo)
+- Corepack habilitado (pnpm)
+- Docker + Docker Compose (recomendado)
 
-## Inicio rapido
+## Inicio rápido
 
-1. Clonar e instalar dependencias:
+1. Clonar e instalar:
 
 ```bash
 git clone https://github.com/marcosyergagomez/TekaBiblio.git
@@ -47,38 +56,39 @@ corepack enable
 pnpm install
 ```
 
-2. Preparar variables de entorno:
+2. Variables de entorno:
 
 ```bash
 copy .env.example .env
 copy apps\api\.env.example apps\api\.env
 ```
 
-3. Levantar servicios de datos:
+3. Base de datos:
 
 ```bash
 docker compose up -d db
 docker compose --profile tools up -d pma
 ```
 
-4. Ejecutar API y web:
+4. API y web:
 
 ```bash
 pnpm dev
 ```
 
 Servicios por defecto:
+
 - API: http://localhost:3000
 - Health: http://localhost:3000/health
 - Web: http://localhost:5173
-- Asistente Python: http://localhost:8000 (si esta levantado con Docker)
+- Asistente Python: http://localhost:8000 (si está levantado con Docker)
 - Ollama: http://localhost:11434
-- phpMyAdmin: http://localhost:8080 (solo con `docker compose --profile tools up -d pma`)
-- Swagger: http://localhost:3000/api/v1 (solo si `ENABLE_SWAGGER=1` o `NODE_ENV!=production`)
+- phpMyAdmin: http://localhost:8080 (solo con profile `tools`)
+- Swagger: http://localhost:3000/api/v1 (si `ENABLE_SWAGGER=1` o `NODE_ENV!=production`)
 
 ## Asistente local
 
-El chat conversa con Qwen2.5 3B a traves de Ollama. No usa una API de pago. La primera vez hay que descargar el modelo:
+El chat usa Qwen2.5 3B vía Ollama (sin API de pago). Primera vez:
 
 ```bash
 docker compose up -d ollama
@@ -90,46 +100,37 @@ Sin Docker: `apps/assistant/README.md`.
 
 ## Variables de entorno clave
 
-Archivo raiz (`.env`):
-- `MYSQL_ROOT_PASSWORD`
-- `MYSQL_DATABASE`
+Archivo raíz (`.env`):
+
+- `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`
 - `API_PORT`, `WEB_PORT`, `PMA_PORT`
-- `JWT_SECRET`
-- `JWT_EXPIRES_IN`
-- `REFRESH_TOKEN_EXPIRES_DAYS`
-- `DEMO_AUTH_PASSWORD`
-- `ALLOW_DEMO_PASSWORD_AUTH`
-- `ALLOW_INSECURE_HEADER_AUTH`
-- `ALLOW_INSECURE_JWT_FOR_DEV`
+- `JWT_SECRET`, `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_DAYS`
+- `DEMO_AUTH_PASSWORD`, `ALLOW_DEMO_PASSWORD_AUTH`
+- `ALLOW_INSECURE_HEADER_AUTH`, `ALLOW_INSECURE_JWT_FOR_DEV`
 - `ENABLE_SWAGGER`
-- `AUTH_RATE_LIMIT_WINDOW_MS`
-- `AUTH_RATE_LIMIT_MAX`
+- `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX`
 
 Archivo API (`apps/api/.env`):
+
 - `NODE_ENV`, `PORT`
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_POOL_SIZE`
-- mismas variables de auth/hardening que en el archivo raiz
+- mismas variables de auth/hardening que en el archivo raíz
 
 ## Seguridad operativa
 
-- Los endpoints privados requieren `Authorization: Bearer <token>`.
-- El modo inseguro por cabeceras (`x-user-id`, `x-user-role`, etc.) solo se habilita con `ALLOW_INSECURE_HEADER_AUTH=1`. `NODE_ENV=test` no lo activa. Produccion rechaza ese flag.
-- `GET /metrics` exige `METRICS_TOKEN` en cualquier entorno.
-- El login con password demo esta deshabilitado por defecto y requiere `ALLOW_DEMO_PASSWORD_AUTH=1`.
-- `JWT_SECRET` debe tener al menos 32 caracteres y no permite defaults inseguros en runtime normal.
-- Swagger se puede desactivar en produccion con `ENABLE_SWAGGER=0`.
+- Endpoints privados: `Authorization: Bearer <token>`
+- Modo inseguro por cabeceras solo con `ALLOW_INSECURE_HEADER_AUTH=1` (producción lo rechaza)
+- `GET /metrics` exige `METRICS_TOKEN`
+- Login demo deshabilitado por defecto (`ALLOW_DEMO_PASSWORD_AUTH=1` para activarlo)
+- `JWT_SECRET` mínimo 32 caracteres; sin defaults inseguros en runtime normal
+- Swagger desactivable en producción con `ENABLE_SWAGGER=0`
 
 ## Scripts principales
 
-Root:
-
 ```bash
 pnpm dev
-pnpm dev:api
-pnpm dev:web
 pnpm build
 pnpm lint
-pnpm lint:md
 pnpm typecheck
 pnpm test
 pnpm test:e2e
@@ -138,22 +139,13 @@ pnpm quality:gate
 pnpm ci
 ```
 
-API:
+API / web:
 
 ```bash
 pnpm -C apps/api dev
-pnpm -C apps/api build
 pnpm -C apps/api test
-pnpm -C apps/api test:e2e
-```
-
-Web:
-
-```bash
 pnpm -C apps/web dev
-pnpm -C apps/web build
 pnpm -C apps/web test
-pnpm -C apps/web test:e2e
 ```
 
 ## Licencia
