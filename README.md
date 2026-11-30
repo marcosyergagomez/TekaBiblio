@@ -184,6 +184,7 @@ Documentos de referencia frecuentes:
 - `docs/DEPLOY_RELEASE.md`
 - `docs/OPERACION_DATOS.md`
 - `docs/OBSERVABILIDAD_SEGURIDAD_CONTINUA.md`
+- `docs/PLAN_IMPLEMENTACION_IA.md`
 
 ## Contribucion
 

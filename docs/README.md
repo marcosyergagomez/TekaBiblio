@@ -2,7 +2,7 @@
 
 Este indice define que documentos son canonicos, cuales estan deprecados y como se mantienen.
 
-Fecha de ultima revision global: 2026-04-14.
+Fecha de ultima revision global: 2026-11-30.
 
 ## Inventario y estado
 
@@ -20,6 +20,7 @@ Fecha de ultima revision global: 2026-04-14.
 | `docs/DEPLOY_RELEASE.md` | Proceso de release y despliegue | Activo | Si | Equipo TekaBiblio | 2026-04-14 |
 | `docs/DB_SCHEMA_INICIAL.md` | Referencia del esquema inicial SQL | Activo | Si | Equipo TekaBiblio | 2026-04-14 |
 | `docs/seed/seed-demo-mvp.json` | Dataset base para demo MVP | Activo | Si | Equipo TekaBiblio | 2026-04-14 |
+| `docs/PLAN_IMPLEMENTACION_IA.md` | Propuesta del asistente de IA, sus herramientas y las mejoras de catalogo que lo sostienen | Activo | Si | marcosyergagomez | 2026-11-30 |
 
 ## Reglas de mantenimiento
 
