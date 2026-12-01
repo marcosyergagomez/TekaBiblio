@@ -205,6 +205,25 @@ export class ReservationsService {
       );
     }
 
+    await Promise.all(
+      items.map(async (reservation) => {
+        if (reservation.materialTitle) {
+          return;
+        }
+
+        try {
+          const material = await this.materialsService.getMaterialOrThrow(
+            reservation.materialId,
+          );
+          reservation.materialTitle = material.title;
+          reservation.genre = material.genre;
+          reservation.materialType = material.materialType;
+        } catch {
+          // Keep the row without display metadata when the material no longer exists.
+        }
+      }),
+    );
+
     return paginateFromQuery(items, query, 20);
   }
 

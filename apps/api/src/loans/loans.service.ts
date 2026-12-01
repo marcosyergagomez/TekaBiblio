@@ -69,6 +69,9 @@ export type LoanRecord = {
   returnedAt?: string;
   overdueDays?: number;
   lateFee?: number;
+  materialId?: string;
+  materialTitle?: string;
+  genre?: string | null;
 };
 
 export type LoanPoliciesSnapshot = {

@@ -11,6 +11,27 @@ import {
   ShipmentStatus,
 } from './reservations.types';
 
+const RESERVATION_SELECT = `
+  r.id AS id,
+  r.member_id AS memberId,
+  r.material_id AS materialId,
+  r.source_branch_id AS sourceBranchId,
+  r.pickup_branch_id AS pickupBranchId,
+  r.status AS status,
+  r.queue_position AS queuePosition,
+  r.ready_for_pickup_at AS readyForPickupAt,
+  r.expires_at AS expiresAt,
+  r.expire_fee AS expireFee,
+  m.title AS materialTitle,
+  m.genre AS genre,
+  m.material_type AS materialType
+`;
+
+const RESERVATION_FROM = `
+  reservations r
+  LEFT JOIN materials m ON m.id = r.material_id
+`;
+
 type ReservationRow = RowDataPacket & {
   id: string;
   memberId: string;
@@ -22,6 +43,9 @@ type ReservationRow = RowDataPacket & {
   readyForPickupAt: Date | string | null;
   expiresAt: Date | string | null;
   expireFee: number;
+  materialTitle?: string | null;
+  genre?: string | null;
+  materialType?: string | null;
 };
 
 type ShipmentRow = RowDataPacket & {
@@ -133,19 +157,9 @@ export class ReservationsRepository {
     }
 
     const rows = await this.sqlStore!.query<ReservationRow>(
-      `SELECT
-         id,
-         member_id AS memberId,
-         material_id AS materialId,
-         source_branch_id AS sourceBranchId,
-         pickup_branch_id AS pickupBranchId,
-         status,
-         queue_position AS queuePosition,
-         ready_for_pickup_at AS readyForPickupAt,
-         expires_at AS expiresAt,
-         expire_fee AS expireFee
-       FROM reservations
-       WHERE id = ?
+      `SELECT ${RESERVATION_SELECT}
+       FROM ${RESERVATION_FROM}
+       WHERE r.id = ?
        LIMIT 1`,
       [id],
     );
@@ -172,19 +186,9 @@ export class ReservationsRepository {
     }
 
     const rows = await this.sqlStore!.query<ReservationRow>(
-      `SELECT
-         id,
-         member_id AS memberId,
-         material_id AS materialId,
-         source_branch_id AS sourceBranchId,
-         pickup_branch_id AS pickupBranchId,
-         status,
-         queue_position AS queuePosition,
-         ready_for_pickup_at AS readyForPickupAt,
-         expires_at AS expiresAt,
-         expire_fee AS expireFee
-       FROM reservations
-       WHERE status = ? AND expires_at IS NOT NULL AND expires_at < ?`,
+      `SELECT ${RESERVATION_SELECT}
+       FROM ${RESERVATION_FROM}
+       WHERE r.status = ? AND r.expires_at IS NOT NULL AND r.expires_at < ?`,
       [ReservationStatus.READY_FOR_PICKUP, this.toMysqlDateTime(nowIso)],
     );
 
@@ -315,19 +319,9 @@ export class ReservationsRepository {
     }
 
     const rows = await this.sqlStore!.query<ReservationRow>(
-      `SELECT
-         id,
-         member_id AS memberId,
-         material_id AS materialId,
-         source_branch_id AS sourceBranchId,
-         pickup_branch_id AS pickupBranchId,
-         status,
-         queue_position AS queuePosition,
-         ready_for_pickup_at AS readyForPickupAt,
-         expires_at AS expiresAt,
-         expire_fee AS expireFee
-       FROM reservations
-       ORDER BY created_at DESC`,
+      `SELECT ${RESERVATION_SELECT}
+       FROM ${RESERVATION_FROM}
+       ORDER BY r.created_at DESC`,
     );
 
     return rows.map((row) => this.mapReservationRow(row));
@@ -483,6 +477,9 @@ export class ReservationsRepository {
         ? new Date(row.expiresAt).toISOString()
         : undefined,
       expireFee: Number(row.expireFee),
+      materialTitle: row.materialTitle ?? undefined,
+      genre: row.genre ?? undefined,
+      materialType: row.materialType ?? undefined,
     };
   }
 

@@ -29,6 +29,36 @@ export type LoanReportFilters = {
 type CountRow = RowDataPacket & { total: number };
 
 const LOAN_SELECT = `
+  loans.id AS id,
+  loans.member_id AS memberId,
+  loans.copy_id AS copyId,
+  loans.source_branch_id AS sourceBranchId,
+  loans.target_branch_id AS pickupBranchId,
+  loans.material_type AS materialType,
+  loans.membership_level AS membershipLevel,
+  loans.starts_at AS startDate,
+  loans.due_at AS dueDate,
+  loans.renewal_count AS renewalCount,
+  loans.status AS status,
+  (loans.source_branch_id <> loans.target_branch_id) AS crossBranchShipment,
+  loans.shipment_fee AS shipmentFee,
+  loans.base_price AS basePrice,
+  loans.level_adjustment AS levelAdjustment,
+  loans.final_price AS finalPrice,
+  loans.returned_at AS returnedAt,
+  loans.late_fee_amount AS lateFee,
+  m.id AS materialId,
+  m.title AS materialTitle,
+  m.genre AS genre
+`;
+
+const LOAN_FROM = `
+  loans
+  LEFT JOIN copies c ON c.id = loans.copy_id
+  LEFT JOIN materials m ON m.id = c.material_id
+`;
+
+const LOAN_SELECT_LOCK = `
   id,
   member_id AS memberId,
   copy_id AS copyId,
@@ -67,8 +97,11 @@ type LoanRow = RowDataPacket & {
   levelAdjustment: number;
   finalPrice: number;
   returnedAt: Date | string | null;
-  overdueDays: number | null;
+  overdueDays?: number | null;
   lateFee: number | null;
+  materialId?: string | null;
+  materialTitle?: string | null;
+  genre?: string | null;
 };
 
 @Injectable()
@@ -211,8 +244,8 @@ export class LoansRepository {
 
     const rows = await this.sqlStore!.query<LoanRow>(
       `SELECT ${LOAN_SELECT}
-       FROM loans
-       WHERE member_id = ?`,
+       FROM ${LOAN_FROM}
+       WHERE loans.member_id = ?`,
       [memberId],
     );
     return rows.map((row) => this.mapRowToLoan(row));
@@ -263,9 +296,9 @@ export class LoansRepository {
     const total = await this.countLoans(where);
     const rows = await this.sqlStore!.query<LoanRow>(
       `SELECT ${LOAN_SELECT}
-       FROM loans
+       FROM ${LOAN_FROM}
        ${where.sql()}
-       ORDER BY starts_at DESC
+       ORDER BY loans.starts_at DESC
        LIMIT ? OFFSET ?`,
       [
         ...where.values(),
@@ -292,7 +325,7 @@ export class LoansRepository {
     const where = new WhereBuilder();
     if (filters.branchId) {
       where.raw(
-        '(source_branch_id = ? OR target_branch_id = ?)',
+        '(loans.source_branch_id = ? OR loans.target_branch_id = ?)',
         filters.branchId,
         filters.branchId,
       );
@@ -300,23 +333,23 @@ export class LoansRepository {
 
     if (filters.from) {
       where.raw(
-        'starts_at >= ?',
+        'loans.starts_at >= ?',
         this.toMysqlDateTime(new Date(filters.from).toISOString()),
       );
     }
 
     if (filters.to) {
       where.raw(
-        'starts_at <= ?',
+        'loans.starts_at <= ?',
         this.toMysqlDateTime(new Date(filters.to).toISOString()),
       );
     }
 
     const rows = await this.sqlStore!.query<LoanRow>(
       `SELECT ${LOAN_SELECT}
-       FROM loans
+       FROM ${LOAN_FROM}
        ${where.sql()}
-       ORDER BY starts_at DESC`,
+       ORDER BY loans.starts_at DESC`,
       where.values(),
     );
     return rows.map((row) => this.mapRowToLoan(row));
@@ -370,7 +403,7 @@ export class LoansRepository {
     }
 
     const rows = await this.sqlStore!.query<LoanRow>(
-      `SELECT ${LOAN_SELECT}
+      `SELECT ${LOAN_SELECT_LOCK}
        FROM loans
        WHERE id = ?
        LIMIT 1
@@ -387,28 +420,9 @@ export class LoansRepository {
     }
 
     const rows = await this.sqlStore!.query<LoanRow>(
-      `SELECT
-          id,
-          member_id AS memberId,
-          copy_id AS copyId,
-          source_branch_id AS sourceBranchId,
-          target_branch_id AS pickupBranchId,
-          material_type AS materialType,
-          membership_level AS membershipLevel,
-          starts_at AS startDate,
-          due_at AS dueDate,
-          renewal_count AS renewalCount,
-          status,
-          (source_branch_id <> target_branch_id) AS crossBranchShipment,
-          shipment_fee AS shipmentFee,
-          base_price AS basePrice,
-          level_adjustment AS levelAdjustment,
-          final_price AS finalPrice,
-          returned_at AS returnedAt,
-          NULL AS overdueDays,
-          late_fee_amount AS lateFee
-       FROM loans
-       WHERE id = ?
+      `SELECT ${LOAN_SELECT}
+       FROM ${LOAN_FROM}
+       WHERE loans.id = ?
        LIMIT 1`,
       [loanId],
     );
@@ -427,28 +441,9 @@ export class LoansRepository {
     }
 
     const rows = await this.sqlStore!.query<LoanRow>(
-      `SELECT
-          id,
-          member_id AS memberId,
-          copy_id AS copyId,
-          source_branch_id AS sourceBranchId,
-          target_branch_id AS pickupBranchId,
-          material_type AS materialType,
-          membership_level AS membershipLevel,
-          starts_at AS startDate,
-          due_at AS dueDate,
-          renewal_count AS renewalCount,
-          status,
-          (source_branch_id <> target_branch_id) AS crossBranchShipment,
-          shipment_fee AS shipmentFee,
-          base_price AS basePrice,
-          level_adjustment AS levelAdjustment,
-          final_price AS finalPrice,
-          returned_at AS returnedAt,
-          NULL AS overdueDays,
-          late_fee_amount AS lateFee
-       FROM loans
-       ORDER BY starts_at DESC`,
+      `SELECT ${LOAN_SELECT}
+       FROM ${LOAN_FROM}
+       ORDER BY loans.starts_at DESC`,
     );
 
     return rows.map((row) => this.mapRowToLoan(row));
@@ -516,13 +511,13 @@ export class LoansRepository {
 
   private listWhere(filters: LoanListFilters): WhereBuilder {
     const where = new WhereBuilder();
-    where.eq('member_id', filters.memberId);
-    where.eq('status', filters.status);
-    where.eq('source_branch_id', filters.sourceBranchId);
-    where.eq('target_branch_id', filters.pickupBranchId);
+    where.eq('loans.member_id', filters.memberId);
+    where.eq('loans.status', filters.status);
+    where.eq('loans.source_branch_id', filters.sourceBranchId);
+    where.eq('loans.target_branch_id', filters.pickupBranchId);
     if (filters.branchScopeId) {
       where.raw(
-        '(source_branch_id = ? OR target_branch_id = ?)',
+        '(loans.source_branch_id = ? OR loans.target_branch_id = ?)',
         filters.branchScopeId,
         filters.branchScopeId,
       );
@@ -620,6 +615,9 @@ export class LoansRepository {
         : undefined,
       overdueDays: this.resolveOverdueDays(row),
       lateFee: row.lateFee !== null ? Number(row.lateFee) : undefined,
+      materialId: row.materialId ?? undefined,
+      materialTitle: row.materialTitle ?? undefined,
+      genre: row.genre ?? undefined,
     };
   }
 }

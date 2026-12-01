@@ -30,6 +30,9 @@ export type ReservationRecord = {
   readyForPickupAt?: string;
   expiresAt?: string;
   expireFee: number;
+  materialTitle?: string;
+  genre?: string | null;
+  materialType?: string;
 };
 
 export type ShipmentRecord = {
