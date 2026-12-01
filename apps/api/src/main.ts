@@ -75,7 +75,7 @@ async function bootstrap() {
     '/assistant/chat',
     rateLimit({
       windowMs: authRateLimitWindowMs,
-      max: 20,
+      max: 60,
       standardHeaders: true,
       legacyHeaders: false,
     }),

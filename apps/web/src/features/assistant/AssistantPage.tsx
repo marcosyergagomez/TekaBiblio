@@ -4,6 +4,7 @@ import { api } from '../../lib/api';
 import { readApiError } from '../../lib/api-error';
 
 type AssistantReply = {
+  conversationId: string;
   answer: string;
   citations: Array<{ materialId: string; title: string }>;
   tools: Array<{ name: string; ok: boolean }>;
@@ -15,12 +16,20 @@ type AssistantReply = {
   };
 };
 
+type Turn = {
+  role: 'user' | 'assistant';
+  text: string;
+  trace?: AssistantReply['trace'];
+  tools?: AssistantReply['tools'];
+};
+
 export function AssistantPage() {
   const { t, i18n } = useTranslation();
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [reply, setReply] = useState<AssistantReply | null>(null);
+  const [conversationId, setConversationId] = useState<string | undefined>();
+  const [turns, setTurns] = useState<Turn[]>([]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -29,16 +38,31 @@ export function AssistantPage() {
       return;
     }
 
+    setDraft('');
+    setTurns((current) => [...current, { role: 'user', text: message }]);
     setPending(true);
     setError(null);
     try {
-      const response = await api.post<AssistantReply>('/assistant/chat', {
-        message,
-        locale: i18n.language.startsWith('en') ? 'en' : 'es',
-      });
-      setReply(response.data);
+      const response = await api.post<AssistantReply>(
+        '/assistant/chat',
+        {
+          message,
+          locale: i18n.language.startsWith('en') ? 'en' : 'es',
+          conversationId,
+        },
+        { timeout: 120000 },
+      );
+      setConversationId(response.data.conversationId);
+      setTurns((current) => [
+        ...current,
+        {
+          role: 'assistant',
+          text: response.data.answer,
+          trace: response.data.trace,
+          tools: response.data.tools,
+        },
+      ]);
     } catch (caught) {
-      setReply(null);
       setError(readApiError(caught) ?? t('assistant.failed'));
     } finally {
       setPending(false);
@@ -49,6 +73,25 @@ export function AssistantPage() {
     <section className="card">
       <h2>{t('assistant.title')}</h2>
       <p className="meta">{t('assistant.hint')}</p>
+      <div className="assistant-thread">
+        {turns.map((turn, index) => (
+          <article key={`${turn.role}-${index}`} className={turn.role === 'user' ? 'assistant-user' : ''}>
+            <p className="assistant-answer">{turn.text}</p>
+            {turn.trace ? (
+              <details>
+                <summary>{t('assistant.trace')}</summary>
+                <p className="meta">
+                  {turn.trace.promptVersion} · {turn.trace.source} · {turn.trace.genre ?? '-'} ·{' '}
+                  {turn.trace.grounding}
+                  {turn.tools && turn.tools.length > 0
+                    ? ` · ${turn.tools.map((tool) => tool.name).join(', ')}`
+                    : ''}
+                </p>
+              </details>
+            ) : null}
+          </article>
+        ))}
+      </div>
       <form className="inline-form" onSubmit={(event) => void submit(event)}>
         <label>
           {t('assistant.placeholder')}
@@ -61,23 +104,10 @@ export function AssistantPage() {
           />
         </label>
         <button type="submit" disabled={pending}>
-          {t('assistant.send')}
+          {pending ? t('common.loading') : t('assistant.send')}
         </button>
       </form>
       {error ? <p className="alert status">{error}</p> : null}
-      {reply ? (
-        <>
-          <p className="assistant-answer">{reply.answer}</p>
-          <details>
-            <summary>{t('assistant.trace')}</summary>
-            <p className="meta">
-              {reply.trace.promptVersion} · {reply.trace.source} · {reply.trace.genre ?? '-'} ·{' '}
-              {reply.trace.grounding}
-              {reply.tools.length > 0 ? ` · ${reply.tools.map((tool) => tool.name).join(', ')}` : ''}
-            </p>
-          </details>
-        </>
-      ) : null}
     </section>
   );
 }

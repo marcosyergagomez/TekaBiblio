@@ -86,7 +86,7 @@
   },
   "assistant": {
     "title": "Reading assistant",
-    "hint": "Ask for a genre. You will get books from the network, the branch, and the expected return date when a copy is on loan.",
+    "hint": "You can keep talking. Ask for a genre, a branch, or whether a title is free.",
     "placeholder": "Recommend a horror book",
     "send": "Ask",
     "trace": "Turn trace",

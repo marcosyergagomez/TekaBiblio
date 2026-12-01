@@ -43,13 +43,14 @@ export type RecommendedBook = {
 };
 
 export type AssistantReply = {
+  conversationId: string;
   answer: string;
   citations: Array<{ materialId: string; title: string }>;
   tools: Array<{ name: string; ok: boolean }>;
   trace: {
     promptVersion: string;
-    grounding: 'ok';
+    grounding: string;
     genre: BookGenre | null;
-    source: 'classifier' | 'model' | 'none';
+    source: 'classifier' | 'model' | 'none' | 'ollama';
   };
 };

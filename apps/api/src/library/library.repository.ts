@@ -10,6 +10,7 @@ import {
   assertMemoryStoreIsTestOnly,
   SqlStoreService,
 } from '../database/sql-store.service';
+import { escapeLike } from '../common/where-builder';
 import { BookGenre } from './book-genre';
 import { LibraryBook, LibraryCopy, LibraryReview } from './library.types';
 
@@ -246,6 +247,42 @@ export class LibraryRepository {
        WHERE material_type = 'LIBRO' AND genre = ?`,
       [genre],
     );
+    return this.finishPool(books);
+  }
+
+  async poolForTitle(title: string): Promise<ReviewPool> {
+    const needle = title.trim().toLowerCase();
+    if (!this.isSqlEnabled()) {
+      const books = [...this.books.values()].filter(
+        (book) =>
+          book.materialType === 'LIBRO' &&
+          book.title.toLowerCase().includes(needle),
+      );
+      return this.memoryPool(books.slice(0, 8));
+    }
+
+    const books = await this.sqlStore!.query<BookRow>(
+      `SELECT id, title, genre, material_type AS materialType
+       FROM materials
+       WHERE material_type = 'LIBRO' AND title LIKE ? ESCAPE '\\\\'
+       ORDER BY title ASC
+       LIMIT 8`,
+      [`%${escapeLike(title.trim())}%`],
+    );
+    return this.finishPool(books);
+  }
+
+  private memoryPool(books: LibraryBook[]): ReviewPool {
+    const ids = new Set(books.map((book) => book.id));
+    return {
+      books,
+      copies: this.copies.filter((copy) => ids.has(copy.materialId)),
+      reviews: this.reviews.filter((review) => ids.has(review.materialId)),
+      globalAverage: this.memoryGlobalAverage(),
+    };
+  }
+
+  private async finishPool(books: BookRow[]): Promise<ReviewPool> {
     const averages = await this.sqlStore!.query<AvgRow>(
       `SELECT AVG(book_avg) AS globalAverage
        FROM (

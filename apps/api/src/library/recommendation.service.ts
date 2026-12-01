@@ -112,6 +112,38 @@ export class RecommendationService {
     });
   }
 
+  async findByTitle(title: string): Promise<RecommendedBook[]> {
+    const pool = await this.library.poolForTitle(title);
+    return pool.books.slice(0, 5).map((book) => {
+      const reviews = pool.reviews.filter(
+        (review) => review.materialId === book.id,
+      );
+      const copies = pool.copies.filter((copy) => copy.materialId === book.id);
+      const ratingCount = reviews.length;
+      const ratingAvg =
+        ratingCount === 0
+          ? 0
+          : reviews.reduce((sum, review) => sum + review.rating, 0) /
+            ratingCount;
+      return {
+        materialId: book.id,
+        title: book.title,
+        genre: book.genre ?? BookGenre.DRAMA,
+        ratingAvg,
+        ratingCount,
+        bayesian: 0,
+        quote: pickQuote(reviews),
+        copies: sortCopies(copies).map((copy) => ({
+          copyId: copy.id,
+          branchId: copy.branchId,
+          branchName: copy.branchName,
+          status: copy.status,
+          dueAt: copy.dueAt,
+        })),
+      };
+    });
+  }
+
   private matchesAvailability(
     copies: LibraryCopy[],
     branchId: string | undefined,

@@ -86,7 +86,7 @@
   },
   "assistant": {
     "title": "Asistente de lecturas",
-    "hint": "Pide un estilo. Te dire que hay en la red, en que sede esta y, si esta prestado, cuando esta prevista la devolucion.",
+    "hint": "Puedes seguir la conversacion. Pide un estilo, pregunta por una sede o si un titulo esta libre.",
     "placeholder": "Recomiendame un libro de terror",
     "send": "Preguntar",
     "trace": "Traza del turno",

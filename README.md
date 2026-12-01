@@ -70,8 +70,22 @@ Servicios por defecto:
 - API: http://localhost:3000
 - Health: http://localhost:3000/health
 - Web: http://localhost:5173
+- Asistente Python: http://localhost:8000 (si esta levantado con Docker)
+- Ollama: http://localhost:11434
 - phpMyAdmin: http://localhost:8080
 - Swagger: http://localhost:3000/api/v1 (solo si `ENABLE_SWAGGER=1` o `NODE_ENV!=production`)
+
+## Asistente local
+
+El chat conversa con Qwen2.5 3B a traves de Ollama. No usa una API de pago. La primera vez hay que descargar el modelo:
+
+```bash
+docker compose up -d ollama
+docker compose --profile pull run --rm ollama-pull
+docker compose up -d assistant api web
+```
+
+Sin Docker: `apps/assistant/README.md`.
 
 ## Variables de entorno clave
 

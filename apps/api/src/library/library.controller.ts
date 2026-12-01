@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -13,8 +14,11 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { RequestUser, UserRole } from '../auth/user-role.enum';
 import { AssistantService } from './assistant.service';
 import { ChatMessageDto } from './dto/chat-message.dto';
+import { FindToolDto, RecommendToolDto } from './dto/recommend-tool.dto';
 import { UpsertReviewDto } from './dto/upsert-review.dto';
+import { RecommendationService } from './recommendation.service';
 import { ReviewsService } from './reviews.service';
+import { normalizeBranch, normalizeGenre } from './tool-args';
 
 @Controller()
 export class ReviewsController {
@@ -60,10 +64,37 @@ export class ReviewsController {
 
 @Controller('assistant')
 export class AssistantController {
-  constructor(private readonly assistant: AssistantService) {}
+  constructor(
+    private readonly assistant: AssistantService,
+    private readonly recommendations: RecommendationService,
+  ) {}
 
   @Post('chat')
-  chat(@Body() body: ChatMessageDto) {
-    return this.assistant.chat(body);
+  chat(
+    @Body() body: ChatMessageDto,
+    @Req() req: Request & { headers: { authorization?: string } },
+  ) {
+    return this.assistant.chat(body, req.headers.authorization);
+  }
+
+  @Post('tools/recommend')
+  recommend(@Body() body: RecommendToolDto) {
+    const genre = normalizeGenre(body.genre);
+    if (!genre) {
+      throw new BadRequestException('UNKNOWN_GENRE');
+    }
+
+    return this.recommendations.recommend({
+      genre,
+      query: body.query ?? '',
+      branchId: normalizeBranch(body.branchId),
+      availableOnly: body.availableOnly,
+      limit: body.limit,
+    });
+  }
+
+  @Post('tools/find')
+  find(@Body() body: FindToolDto) {
+    return this.recommendations.findByTitle(body.title);
   }
 }

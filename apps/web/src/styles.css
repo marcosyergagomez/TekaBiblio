@@ -26,6 +26,17 @@
   line-height: 1.5;
 }
 
+.assistant-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.assistant-user .assistant-answer {
+  font-weight: 600;
+}
+
 body {
   margin: 0;
   font-family: 'Space Grotesk', 'Segoe UI', sans-serif;

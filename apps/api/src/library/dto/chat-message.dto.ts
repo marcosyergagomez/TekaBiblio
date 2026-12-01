@@ -15,4 +15,9 @@ export class ChatMessageDto {
   @IsOptional()
   @IsIn(['es', 'en'])
   locale?: 'es' | 'en';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  conversationId?: string;
 }

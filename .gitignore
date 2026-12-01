@@ -1,3 +1,9 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
 # Logs
 logs
 *.log

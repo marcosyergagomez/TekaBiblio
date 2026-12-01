@@ -2,7 +2,7 @@
 
 Autor: marcosyergagomez
 Fecha: 2026-11-30
-Revision: 2026-12-01. Implementado en codigo: columna `genre`, tabla `material_reviews`, seed de 1000 libros y 500 resenas (`seed-v2-library.sql`), API de resenas, ranking y `POST /assistant/chat`. Sin clave de modelo, un clasificador local traduce el estilo y el servidor redacta sede, estado y `due_at`. Con `LLM_API_KEY`, el modelo solo elige el estilo cuando el clasificador no lo reconoce.
+Revision: 2026-12-01. El dialogo vive en `apps/assistant` (Python, FastAPI) y el modelo es Ollama en local, gratis, `qwen2.5:3b`. NestJS sigue siendo la fuente de libros, resenas y fechas. Sin Ollama, el clasificador local de la API responde las frases de estilo.
 Estado: Implementacion inicial en el repositorio. El contrato de esta pagina sigue siendo la referencia.
 Alcance: chatbot de recomendacion de libros del catalogo real, con resenas y disponibilidad por sede.
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import {
   renderGenrePrompt,
   renderRecommendations,
@@ -21,11 +22,25 @@ export class AssistantService {
     private readonly genreModel: HttpGenreModel,
   ) {}
 
-  async chat(input: {
-    message: string;
-    locale?: AnswerLocale;
-  }): Promise<AssistantReply> {
+  async chat(
+    input: {
+      message: string;
+      locale?: AnswerLocale;
+      conversationId?: string;
+    },
+    authorization?: string,
+  ): Promise<AssistantReply> {
+    const assistantUrl = process.env.ASSISTANT_URL?.replace(/\/$/, '');
+    if (assistantUrl && authorization) {
+      try {
+        return await this.forward(assistantUrl, input, authorization);
+      } catch {
+        // The local classifier still answers known phrases when Ollama is down.
+      }
+    }
+
     const locale = input.locale ?? 'es';
+    const conversationId = input.conversationId ?? randomUUID();
     const localGenre = classifyGenre(input.message);
     let genre = localGenre;
     let source: AssistantReply['trace']['source'] = localGenre
@@ -43,6 +58,7 @@ export class AssistantService {
 
     if (!genre) {
       return {
+        conversationId,
         answer: renderGenrePrompt(locale),
         citations: [],
         tools: [],
@@ -64,6 +80,7 @@ export class AssistantService {
     });
 
     return {
+      conversationId,
       answer: renderRecommendations(
         books,
         genre,
@@ -82,5 +99,32 @@ export class AssistantService {
         source,
       },
     };
+  }
+
+  private async forward(
+    assistantUrl: string,
+    input: {
+      message: string;
+      locale?: AnswerLocale;
+      conversationId?: string;
+    },
+    authorization: string,
+  ): Promise<AssistantReply> {
+    const response = await fetch(`${assistantUrl}/v1/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: input.message,
+        locale: input.locale ?? 'es',
+        conversationId: input.conversationId,
+        authorization,
+      }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!response.ok) {
+      throw new Error(`Assistant responded ${response.status}`);
+    }
+
+    return (await response.json()) as AssistantReply;
   }
 }
