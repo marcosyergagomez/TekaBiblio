@@ -11,7 +11,9 @@
     "reservations": "My reservations",
     "staff": "Staff operations",
     "queue": "Queue",
-    "primary": "Primary"
+    "primary": "Primary",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "language": {
     "label": "Language",
@@ -20,10 +22,11 @@
   },
   "auth": {
     "logout": "Sign out",
-    "loginTitle": "Demo Access",
-    "loginDescription": "Frontend connected to real API with refresh token and role scope.",
+    "loginTitle": "Network access",
+    "loginDescription": "Sign in to operate catalog, loans and the desk according to your role.",
     "kicker": "Branch network",
     "aside": "Loans, reservations and the desk, scoped to each role.",
+    "demoHint": "Demonstration environment: pick a profile to fill the form.",
     "email": "Email",
     "password": "Password",
     "submitIdle": "Sign in",
@@ -42,6 +45,7 @@
     "currency": "EUR",
     "retry": "Retry",
     "empty": "No results.",
+    "emptyTitle": "Nothing to show",
     "errorGeneric": "The operation could not be completed.",
     "unexpected": "This screen failed.",
     "previous": "Previous",
@@ -51,16 +55,21 @@
   },
   "profile": {
     "title": "Current profile",
+    "subtitle": "Your TekaBiblio network card: role, branch and operational access.",
+    "cardEyebrow": "Access card",
+    "ctaCatalog": "Browse catalog",
+    "ctaLoans": "View loans",
     "loadError": "Could not load current profile.",
     "labels": {
-      "userId": "User ID",
+      "userId": "User",
       "role": "Role",
       "branch": "Branch",
-      "memberId": "Member ID"
+      "memberId": "Member"
     }
   },
   "catalog": {
     "title": "Catalog",
+    "subtitle": "Browse titles by branch, genre and availability.",
     "searchPlaceholder": "Search by title",
     "search": "Search",
     "empty": "No materials match that search.",
@@ -91,11 +100,14 @@
     "send": "Send",
     "launcher": "Chat",
     "close": "Close chat",
-    "trace": "Turn trace",
+    "trace": "Technical detail",
+    "typing": "Typing...",
     "failed": "The assistant could not answer."
   },
   "loans": {
     "title": "My loans",
+    "subtitle": "Active and recent loans with due dates and amounts.",
+    "ctaCatalog": "Browse the catalog",
     "empty": "You have no loans.",
     "table": {
       "id": "ID",
@@ -107,6 +119,8 @@
   },
   "reservations": {
     "title": "My reservations",
+    "subtitle": "Pickup queue and expiry for each reservation.",
+    "ctaCatalog": "Reserve a title",
     "empty": "You have no reservations.",
     "table": {
       "id": "ID",
@@ -131,7 +145,14 @@
   },
   "staff": {
     "title": "Staff panel",
-    "description": "Operational front-desk demo flows: create, edit, checkout, penalties and payments.",
+    "description": "Operational desk: lending, catalog, cash and executive readouts in tabs.",
+    "tabsLabel": "Panel sections",
+    "tabs": {
+      "desk": "Desk",
+      "materials": "Materials",
+      "billing": "Penalties and payments",
+      "dashboard": "Dashboard"
+    },
     "resultTitle": "Result",
     "resultIdle": "No recent operations",
     "resultSuccess": "{{label}} OK",
@@ -153,7 +174,8 @@
       "createLoan": "Create loan",
       "createPenalty": "Create penalty",
       "registerPayment": "Register payment",
-      "loadDashboard": "Load dashboard"
+      "loadDashboard": "Load dashboard",
+      "refreshDashboard": "Refresh dashboard"
     },
     "forms": {
       "labels": {
@@ -226,6 +248,8 @@
       "revenue": "Revenue",
       "losses": "Losses",
       "lostCopies": "Lost copies",
+      "emptyTitle": "No snapshot yet",
+      "empty": "Load the dashboard to see loans, revenue and losses.",
       "invalid": "The dashboard payload is not valid."
     }
   },

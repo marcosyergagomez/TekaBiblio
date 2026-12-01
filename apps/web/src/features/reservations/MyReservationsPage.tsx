@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Pager } from '../../components/Pager';
 import { QueryView } from '../../components/QueryView';
 import { useQuery } from '../../hooks/useQuery';
@@ -19,8 +20,13 @@ export function MyReservationsPage() {
   const items = query.data?.items ?? [];
 
   return (
-    <section className="card">
-      <h2>{t('reservations.title')}</h2>
+    <section data-testid="reservations-page">
+      <header className="page-header">
+        <div>
+          <h2>{t('reservations.title')}</h2>
+          <p>{t('reservations.subtitle')}</p>
+        </div>
+      </header>
       <QueryView
         status={query.status}
         error={query.error}
@@ -28,36 +34,43 @@ export function MyReservationsPage() {
         hasData={query.data !== null}
         isEmpty={items.length === 0}
         empty={t('reservations.empty')}
+        emptyAction={
+          <Link className="chip" to="/catalog">
+            {t('reservations.ctaCatalog')}
+          </Link>
+        }
       >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t('reservations.table.id')}</th>
-                <th>{t('reservations.table.materialId')}</th>
-                <th>{t('reservations.table.pickupBranch')}</th>
-                <th>{t('reservations.table.status')}</th>
-                <th>{t('reservations.table.queue')}</th>
-                <th>{t('reservations.table.expiresAt')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((reservation, index) => (
-                <tr
-                  key={reservation.id}
-                  className="row-in"
-                  style={{ animationDelay: `${index * 45}ms` }}
-                >
-                  <td>{reservation.id}</td>
-                  <td>{reservation.materialId}</td>
-                  <td>{branchLabel(t, reservation.pickupBranchId)}</td>
-                  <td>{reservationStatusLabel(t, reservation.status)}</td>
-                  <td>{reservation.queuePosition}</td>
-                  <td>{formatDate(reservation.expiresAt, true) ?? t('common.notAvailable')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="item-list">
+          {items.map((reservation, index) => (
+            <article
+              key={reservation.id}
+              className="item-card row-in"
+              style={{ animationDelay: `${index * 45}ms` }}
+              data-testid={`reservation-card-${reservation.id}`}
+            >
+              <div className="item-card-main">
+                <h3 data-testid={`reservation-material-${reservation.materialId}`}>
+                  {reservation.materialId}
+                </h3>
+                <div className="item-card-meta">
+                  <span>
+                    {t('reservations.table.pickupBranch')}:{' '}
+                    {branchLabel(t, reservation.pickupBranchId)}
+                  </span>
+                  <span>
+                    {t('reservations.table.queue')}: {reservation.queuePosition}
+                  </span>
+                  <span>
+                    {t('reservations.table.expiresAt')}:{' '}
+                    {formatDate(reservation.expiresAt, true) ?? t('common.notAvailable')}
+                  </span>
+                </div>
+              </div>
+              <span className={`status-pill ${reservation.status}`}>
+                {reservationStatusLabel(t, reservation.status)}
+              </span>
+            </article>
+          ))}
         </div>
         <Pager
           page={query.data?.page ?? page}

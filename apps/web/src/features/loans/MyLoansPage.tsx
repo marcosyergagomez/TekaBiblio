@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Pager } from '../../components/Pager';
 import { QueryView } from '../../components/QueryView';
 import { useQuery } from '../../hooks/useQuery';
@@ -19,8 +20,13 @@ export function MyLoansPage() {
   const items = query.data?.items ?? [];
 
   return (
-    <section className="card">
-      <h2>{t('loans.title')}</h2>
+    <section data-testid="loans-page">
+      <header className="page-header">
+        <div>
+          <h2>{t('loans.title')}</h2>
+          <p>{t('loans.subtitle')}</p>
+        </div>
+      </header>
       <QueryView
         status={query.status}
         error={query.error}
@@ -28,33 +34,36 @@ export function MyLoansPage() {
         hasData={query.data !== null}
         isEmpty={items.length === 0}
         empty={t('loans.empty')}
+        emptyAction={
+          <Link className="chip" to="/catalog">
+            {t('loans.ctaCatalog')}
+          </Link>
+        }
       >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t('loans.table.id')}</th>
-                <th>{t('loans.table.type')}</th>
-                <th>{t('loans.table.status')}</th>
-                <th>{t('loans.table.dueDate')}</th>
-                <th>{t('loans.table.total')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((loan, index) => (
-                <tr key={loan.id} className="row-in" style={{ animationDelay: `${index * 45}ms` }}>
-                  <td>{loan.id}</td>
-                  <td>{materialTypeLabel(t, loan.materialType)}</td>
-                  <td>{loanStatusLabel(t, loan.status)}</td>
-                  <td>{formatDate(loan.dueDate) ?? t('common.notAvailable')}</td>
-                  <td>
+        <div className="item-list">
+          {items.map((loan, index) => (
+            <article
+              key={loan.id}
+              className="item-card row-in"
+              style={{ animationDelay: `${index * 45}ms` }}
+              data-testid={`loan-card-${loan.id}`}
+            >
+              <div className="item-card-main">
+                <h3>{loan.id}</h3>
+                <div className="item-card-meta">
+                  <span>{materialTypeLabel(t, loan.materialType)}</span>
+                  <span>
+                    {t('loans.table.dueDate')}: {formatDate(loan.dueDate) ?? t('common.notAvailable')}
+                  </span>
+                  <span>
                     {formatMoney(sumMoney([loan.finalPrice, loan.shipmentFee, loan.lateFee]))}{' '}
                     {t('common.currency')}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                </div>
+              </div>
+              <span className={`status-pill ${loan.status}`}>{loanStatusLabel(t, loan.status)}</span>
+            </article>
+          ))}
         </div>
         <Pager
           page={query.data?.page ?? page}

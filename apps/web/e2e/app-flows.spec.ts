@@ -4,22 +4,26 @@ test('socio logs in, finds a seeded title, and the API accepts the reservation',
   page,
 }) => {
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Socio Oro' }).click();
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByTestId('demo-account-memberGold').click();
+  await page.getByTestId('login-submit').click();
 
   await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByRole('heading', { name: 'Perfil actual' })).toBeVisible();
-  await expect(page.getByText('u_member_oro')).toBeVisible();
+  await expect(page.getByTestId('profile-page')).toBeVisible();
+  await expect(page.getByTestId('profile-user-id')).toContainText('u_member_oro');
 
-  await page.getByRole('link', { name: 'Catalogo' }).click();
-  await expect(page.getByRole('heading', { name: 'Catalogo' })).toBeVisible();
-  await page.getByPlaceholder('Buscar por titulo').fill('Faro rojo');
-  await page.getByRole('button', { name: 'Buscar' }).click();
-  await expect(page.getByRole('cell', { name: 'Faro rojo' })).toBeVisible();
+  await page.getByTestId('nav-catalog').click();
+  await expect(page.getByTestId('catalog-page')).toBeVisible();
+  await page.getByTestId('catalog-search').fill('Faro rojo');
+  await page.getByTestId('catalog-search-submit').click();
+  await expect(page.getByTestId('material-card-mat_lib_0001')).toBeVisible();
+  await expect(page.getByTestId('material-title-mat_lib_0001')).toHaveText('Faro rojo');
 
-  await page.getByRole('button', { name: 'Reservar' }).click();
-  await expect(page.getByRole('status')).toContainText('Reserva creada para Faro rojo.');
+  await page.getByTestId('reserve-mat_lib_0001').click();
+  const notice = page.getByTestId('catalog-notice');
+  await expect(notice).toHaveAttribute('data-tone', 'success');
+  await expect(notice).toContainText('Reserva creada para Faro rojo.');
 
-  await page.getByRole('link', { name: 'Mis reservas' }).click();
-  await expect(page.getByRole('cell', { name: 'mat_lib_0001' })).toBeVisible();
+  await page.getByTestId('nav-reservations').click();
+  await expect(page.getByTestId('reservations-page')).toBeVisible();
+  await expect(page.getByTestId('reservation-material-mat_lib_0001')).toBeVisible();
 });

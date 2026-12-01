@@ -10,8 +10,21 @@ type QueryViewProps = {
   hasData: boolean;
   isEmpty: boolean;
   empty: string;
+  emptyAction?: ReactNode;
   children: ReactNode;
 };
+
+function SkeletonBlock() {
+  return (
+    <div className="skeleton-stack" aria-hidden="true">
+      <span className="skeleton title" />
+      <span className="skeleton line" />
+      <span className="skeleton line short" />
+      <span className="skeleton block" />
+      <span className="skeleton block" />
+    </div>
+  );
+}
 
 export function QueryView({
   status,
@@ -20,6 +33,7 @@ export function QueryView({
   hasData,
   isEmpty,
   empty,
+  emptyAction,
   children,
 }: QueryViewProps) {
   const { t } = useTranslation();
@@ -33,7 +47,12 @@ export function QueryView({
   );
 
   if (!hasData && status === 'loading') {
-    return <p aria-live="polite">{t('common.loading')}</p>;
+    return (
+      <div aria-live="polite" aria-busy="true">
+        <span className="visually-hidden">{t('common.loading')}</span>
+        <SkeletonBlock />
+      </div>
+    );
   }
 
   if (!hasData && status === 'error') {
@@ -43,8 +62,20 @@ export function QueryView({
   return (
     <>
       {status === 'error' ? alert : null}
-      {status === 'loading' ? <p aria-live="polite">{t('common.loading')}</p> : null}
-      {isEmpty && status === 'ready' ? <p className="empty">{empty}</p> : children}
+      {status === 'loading' ? (
+        <div aria-live="polite" aria-busy="true" className="meta">
+          {t('common.loading')}
+        </div>
+      ) : null}
+      {isEmpty && status === 'ready' ? (
+        <div className="empty-state">
+          <strong>{t('common.emptyTitle')}</strong>
+          <p>{empty}</p>
+          {emptyAction}
+        </div>
+      ) : (
+        children
+      )}
     </>
   );
 }

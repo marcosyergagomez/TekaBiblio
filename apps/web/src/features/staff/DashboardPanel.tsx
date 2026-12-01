@@ -14,36 +14,45 @@ export function DashboardPanel({
   const { t } = useTranslation();
 
   return (
-    <div className="card form-grid">
-      <h3>{t('staff.dashboard.title')}</h3>
-      <p>{t('staff.dashboard.description')}</p>
-      <button type="button" onClick={onLoad} disabled={busy}>
-        {t('staff.actions.loadDashboard')}
-      </button>
+    <div className="card form-grid" data-testid="staff-dashboard">
+      <div className="section-head">
+        <div>
+          <h3>{t('staff.dashboard.title')}</h3>
+          <p className="meta">{t('staff.dashboard.description')}</p>
+        </div>
+        <button type="button" onClick={onLoad} disabled={busy}>
+          {dashboard ? t('staff.actions.refreshDashboard') : t('staff.actions.loadDashboard')}
+        </button>
+      </div>
       {dashboard ? (
         <div className="kpi-grid">
-          <div>
+          <div className="kpi-tile">
             <strong>{t('staff.dashboard.loans')}</strong>
             <p>{dashboard.income.totals.loans}</p>
           </div>
-          <div>
+          <div className="kpi-tile">
             <strong>{t('staff.dashboard.revenue')}</strong>
             <p>
               {formatMoney(dashboard.income.totals.totalRevenue)} {t('common.currency')}
             </p>
           </div>
-          <div>
+          <div className="kpi-tile">
             <strong>{t('staff.dashboard.losses')}</strong>
             <p>
               {formatMoney(dashboard.losses.totals.estimatedLossAmount)} {t('common.currency')}
             </p>
           </div>
-          <div>
+          <div className="kpi-tile">
             <strong>{t('staff.dashboard.lostCopies')}</strong>
             <p>{dashboard.losses.totals.lostCopies}</p>
           </div>
         </div>
-      ) : null}
+      ) : (
+        <div className="empty-state">
+          <strong>{t('staff.dashboard.emptyTitle')}</strong>
+          <p>{t('staff.dashboard.empty')}</p>
+        </div>
+      )}
     </div>
   );
 }

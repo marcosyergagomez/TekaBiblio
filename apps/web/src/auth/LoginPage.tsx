@@ -49,7 +49,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="login-wrap">
+    <div className="login-wrap" data-testid="login-page">
       <section className="login-hero">
         <BrandMark />
         <p className="kicker">{t('auth.kicker')}</p>
@@ -60,20 +60,24 @@ export function LoginPage() {
         <h2>{t('auth.loginTitle')}</h2>
         <p>{t('auth.loginDescription')}</p>
         <LanguageSwitcher />
-        <div className="demo-users">
-          {DEMO_ACCOUNTS.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              className="chip"
-              onClick={() => {
-                setEmail(account.email);
-                setPassword(DEMO_PASSWORD);
-              }}
-            >
-              {t(account.labelKey)}
-            </button>
-          ))}
+        <div className="demo-block">
+          <span>{t('auth.demoHint')}</span>
+          <div className="demo-users">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                className="chip"
+                data-testid={`demo-account-${account.id}`}
+                onClick={() => {
+                  setEmail(account.email);
+                  setPassword(DEMO_PASSWORD);
+                }}
+              >
+                {t(account.labelKey)}
+              </button>
+            ))}
+          </div>
         </div>
         <form onSubmit={submit} className="form-grid">
           <label>
@@ -83,6 +87,7 @@ export function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               type="email"
               autoComplete="username"
+              data-testid="login-email"
               required
             />
           </label>
@@ -93,6 +98,7 @@ export function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               type="password"
               autoComplete="current-password"
+              data-testid="login-password"
               required
             />
           </label>
@@ -101,7 +107,7 @@ export function LoginPage() {
               {error}
             </p>
           ) : null}
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading} data-testid="login-submit">
             {loading ? t('auth.submitLoading') : t('auth.submitIdle')}
           </button>
         </form>

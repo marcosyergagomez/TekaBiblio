@@ -11,7 +11,9 @@
     "reservations": "Mis reservas",
     "staff": "Operativa staff",
     "queue": "Cola",
-    "primary": "Principal"
+    "primary": "Principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Cerrar menu"
   },
   "language": {
     "label": "Idioma",
@@ -20,10 +22,11 @@
   },
   "auth": {
     "logout": "Cerrar sesion",
-    "loginTitle": "Acceso Demo",
-    "loginDescription": "Frontend conectado a API real con refresh token y alcance por rol.",
+    "loginTitle": "Acceso a la red",
+    "loginDescription": "Entra con tu cuenta para operar catalogo, prestamos y mostrador segun tu rol.",
     "kicker": "Red de sedes",
     "aside": "Prestamos, reservas y caja, con el alcance de cada rol.",
+    "demoHint": "Entorno de demostracion: elige un perfil para rellenar el acceso.",
     "email": "Email",
     "password": "Password",
     "submitIdle": "Entrar",
@@ -42,6 +45,7 @@
     "currency": "EUR",
     "retry": "Reintentar",
     "empty": "No hay resultados.",
+    "emptyTitle": "Nada que mostrar",
     "errorGeneric": "No se pudo completar la operacion.",
     "unexpected": "La pantalla ha fallado.",
     "previous": "Anterior",
@@ -51,16 +55,21 @@
   },
   "profile": {
     "title": "Perfil actual",
+    "subtitle": "Tu carnet en la red TekaBiblio: rol, sede y acceso operativo.",
+    "cardEyebrow": "Carnet de acceso",
+    "ctaCatalog": "Ir al catalogo",
+    "ctaLoans": "Ver prestamos",
     "loadError": "No se pudo cargar el perfil actual.",
     "labels": {
-      "userId": "User ID",
+      "userId": "Usuario",
       "role": "Rol",
       "branch": "Sede",
-      "memberId": "Member ID"
+      "memberId": "Socio"
     }
   },
   "catalog": {
     "title": "Catalogo",
+    "subtitle": "Explora titulos por sede, estilo y disponibilidad.",
     "searchPlaceholder": "Buscar por titulo",
     "search": "Buscar",
     "empty": "No hay materiales para esa busqueda.",
@@ -91,11 +100,14 @@
     "send": "Enviar",
     "launcher": "Chat",
     "close": "Cerrar chat",
-    "trace": "Traza del turno",
+    "trace": "Detalle tecnico",
+    "typing": "Escribiendo...",
     "failed": "No se pudo consultar al asistente."
   },
   "loans": {
     "title": "Mis prestamos",
+    "subtitle": "Prestamos activos y recientes con vencimiento e importe.",
+    "ctaCatalog": "Buscar en el catalogo",
     "empty": "No tienes prestamos.",
     "table": {
       "id": "ID",
@@ -107,6 +119,8 @@
   },
   "reservations": {
     "title": "Mis reservas",
+    "subtitle": "Cola de recogida y caducidad de cada reserva.",
+    "ctaCatalog": "Reservar un titulo",
     "empty": "No tienes reservas.",
     "table": {
       "id": "ID",
@@ -131,7 +145,14 @@
   },
   "staff": {
     "title": "Panel Staff",
-    "description": "Mostrador: presta un ejemplar libre, devuelve lo que vuelve y deja el alta de catalogo debajo.",
+    "description": "Mostrador operativo: prestamo, catalogo, caja y lectura ejecutiva por pestanas.",
+    "tabsLabel": "Secciones del panel",
+    "tabs": {
+      "desk": "Mostrador",
+      "materials": "Materiales",
+      "billing": "Sanciones y pagos",
+      "dashboard": "Dashboard"
+    },
     "resultTitle": "Resultado",
     "resultIdle": "Sin operaciones recientes",
     "resultSuccess": "{{label}} OK",
@@ -153,7 +174,8 @@
       "createLoan": "Crear prestamo",
       "createPenalty": "Crear penalizacion",
       "registerPayment": "Registrar pago",
-      "loadDashboard": "Cargar dashboard"
+      "loadDashboard": "Cargar dashboard",
+      "refreshDashboard": "Actualizar dashboard"
     },
     "forms": {
       "labels": {
@@ -223,9 +245,11 @@
       "title": "Dashboard ejecutivo",
       "description": "Consulta rapida de ingresos y perdidas del entorno actual.",
       "loans": "Prestamos",
-      "revenue": "Revenue",
+      "revenue": "Ingresos",
       "losses": "Perdidas",
       "lostCopies": "Ejemplares perdidos",
+      "emptyTitle": "Sin snapshot",
+      "empty": "Carga el dashboard para ver prestamos, ingresos y perdidas.",
       "invalid": "El dashboard no tiene el formato esperado."
     }
   },

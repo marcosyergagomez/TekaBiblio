@@ -22,7 +22,7 @@ const SHIPMENT_STATUSES = [
 export function StaffQueuePage() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const reservations = useQuery(
     (signal) => getPage<Reservation>('/reservations', { page, pageSize: PAGE_SIZE }, signal),
@@ -42,23 +42,31 @@ export function StaffQueuePage() {
       await task();
       reservations.reload();
       shipments.reload();
-      setNotice(t('queue.updated'));
+      setNotice({ tone: 'success', text: t('queue.updated') });
     } catch (error) {
-      setNotice(readApiError(error) ?? t('queue.failed'));
+      setNotice({
+        tone: 'error',
+        text: readApiError(error) ?? t('queue.failed'),
+      });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="stack">
-      <div className="card headline">
-        <h2>{t('queue.title')}</h2>
-        <p>{t('queue.description')}</p>
-      </div>
+    <section className="stack" data-testid="queue-page">
+      <header className="page-header">
+        <div>
+          <h2>{t('queue.title')}</h2>
+          <p>{t('queue.description')}</p>
+        </div>
+      </header>
       {notice ? (
-        <p className="alert status" role="status">
-          {notice}
+        <p
+          className={`alert ${notice.tone === 'error' ? 'error' : 'status'}`}
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+        >
+          {notice.text}
         </p>
       ) : null}
       <div className="card">
@@ -71,11 +79,17 @@ export function StaffQueuePage() {
           isEmpty={reservationItems.length === 0}
           empty={t('queue.emptyReservations')}
         >
-          <ul className="desk-list">
+          <div className="item-list">
             {reservationItems.map((reservation) => (
-              <li key={reservation.id}>
-                <span>
-                  {reservation.materialId} · {branchLabel(t, reservation.pickupBranchId)} ·{' '}
+              <div key={reservation.id} className="queue-row">
+                <div className="queue-row-main">
+                  <strong>{reservation.materialId}</strong>
+                  <span className="meta">
+                    {branchLabel(t, reservation.pickupBranchId)} ·{' '}
+                    {t('reservations.table.queue')} {reservation.queuePosition}
+                  </span>
+                </div>
+                <span className={`status-pill ${reservation.status}`}>
                   {reservationStatusLabel(t, reservation.status)}
                 </span>
                 {reservation.status === 'QUEUED' ? (
@@ -92,9 +106,9 @@ export function StaffQueuePage() {
                     {t('queue.markReady')}
                   </button>
                 ) : null}
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
           <Pager
             page={reservations.data?.page ?? page}
             pageSize={reservations.data?.pageSize ?? PAGE_SIZE}
@@ -113,13 +127,16 @@ export function StaffQueuePage() {
           isEmpty={shipmentItems.length === 0}
           empty={t('queue.emptyShipments')}
         >
-          <ul className="desk-list">
+          <div className="item-list">
             {shipmentItems.map((shipment) => (
-              <li key={shipment.id}>
-                <span>
-                  {shipment.copyId} · {branchLabel(t, shipment.fromBranchId)} →{' '}
-                  {branchLabel(t, shipment.toBranchId)} · {shipment.status}
-                </span>
+              <div key={shipment.id} className="queue-row">
+                <div className="queue-row-main">
+                  <strong>{shipment.copyId}</strong>
+                  <span className="meta">
+                    {branchLabel(t, shipment.fromBranchId)} → {branchLabel(t, shipment.toBranchId)}
+                  </span>
+                </div>
+                <span className={`status-pill ${shipment.status}`}>{shipment.status}</span>
                 <select
                   key={shipment.status}
                   aria-label={t('queue.advance')}
@@ -139,9 +156,9 @@ export function StaffQueuePage() {
                     </option>
                   ))}
                 </select>
-              </li>
+              </div>
             ))}
-          </ul>
+          </div>
         </QueryView>
       </div>
     </section>

@@ -78,19 +78,27 @@ export function AssistantWidget() {
   };
 
   return (
-    <div className="chat-dock">
+    <div className="chat-dock" data-testid="assistant-dock">
       {open ? (
-        <section className="chat-panel" aria-label={t('assistant.title')}>
+        <section className="chat-panel" aria-label={t('assistant.title')} data-testid="assistant-panel">
           <header>
             <strong>{t('assistant.title')}</strong>
-            <button type="button" className="chat-close" onClick={() => setOpen(false)} aria-label={t('assistant.close')}>
+            <button
+              type="button"
+              className="chat-close"
+              onClick={() => setOpen(false)}
+              aria-label={t('assistant.close')}
+            >
               ×
             </button>
           </header>
           <div className="assistant-thread" ref={threadRef}>
             {turns.length === 0 ? <p className="meta">{t('assistant.hint')}</p> : null}
             {turns.map((turn, index) => (
-              <article key={`${turn.role}-${index}`} className={turn.role === 'user' ? 'chat-bubble user' : 'chat-bubble assistant'}>
+              <article
+                key={`${turn.role}-${index}`}
+                className={turn.role === 'user' ? 'chat-bubble user' : 'chat-bubble assistant'}
+              >
                 <p className="assistant-answer">{turn.text}</p>
                 {turn.trace ? (
                   <details>
@@ -105,9 +113,22 @@ export function AssistantWidget() {
                 ) : null}
               </article>
             ))}
-            {pending ? <p className="meta">{t('common.loading')}</p> : null}
+            {pending ? (
+              <p className="meta" aria-live="polite">
+                <span className="typing-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>{' '}
+                {t('assistant.typing')}
+              </p>
+            ) : null}
           </div>
-          {error ? <p className="alert status">{error}</p> : null}
+          {error ? (
+            <p className="alert error" role="alert">
+              {error}
+            </p>
+          ) : null}
           <form onSubmit={(event) => void submit(event)}>
             <label className="visually-hidden" htmlFor="assistant-draft">
               {t('assistant.placeholder')}
@@ -132,7 +153,13 @@ export function AssistantWidget() {
           </form>
         </section>
       ) : null}
-      <button type="button" className="chat-launcher" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button
+        type="button"
+        className="chat-launcher"
+        aria-expanded={open}
+        data-testid="assistant-launcher"
+        onClick={() => setOpen((value) => !value)}
+      >
         {t('assistant.launcher')}
       </button>
     </div>

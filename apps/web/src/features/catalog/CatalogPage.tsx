@@ -1,4 +1,4 @@
-import { FormEvent, Fragment, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { Pager } from '../../components/Pager';
@@ -12,6 +12,19 @@ import { branchLabel, genreLabel, materialTypeLabel } from '../../lib/labels';
 import { getPage } from '../../lib/paging';
 import type { Material } from '../../lib/types';
 
+const GENRES = [
+  'TERROR',
+  'ROMANTICO',
+  'FANTASIA',
+  'CIENCIA_FICCION',
+  'POLICIACO',
+  'HISTORICO',
+  'AVENTURA',
+  'DRAMA',
+  'HUMOR',
+  'NO_FICCION',
+] as const;
+
 export function CatalogPage() {
   const { t } = useTranslation();
   const { session } = useAuth();
@@ -23,7 +36,7 @@ export function CatalogPage() {
   const [rating, setRating] = useState('5');
   const [reviewBody, setReviewBody] = useState('');
   const [savingReview, setSavingReview] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [reservingId, setReservingId] = useState<string | null>(null);
 
   const materialsQuery = useQuery(
@@ -55,10 +68,16 @@ export function CatalogPage() {
         sourceBranchId: material.homeBranchId,
         pickupBranchId: session?.user.branchId ?? material.homeBranchId,
       });
-      setNotice(t('catalog.reserved', { title: material.title }));
+      setNotice({
+        tone: 'success',
+        text: t('catalog.reserved', { title: material.title }),
+      });
       materialsQuery.reload();
     } catch (error) {
-      setNotice(readApiError(error) ?? t('catalog.reserveFailed'));
+      setNotice({
+        tone: 'error',
+        text: readApiError(error) ?? t('catalog.reserveFailed'),
+      });
     } finally {
       setReservingId(null);
     }
@@ -72,11 +91,14 @@ export function CatalogPage() {
         rating: Number(rating),
         body: reviewBody,
       });
-      setNotice(t('catalog.reviewSaved'));
+      setNotice({ tone: 'success', text: t('catalog.reviewSaved') });
       setReviewFor(null);
       setReviewBody('');
     } catch (error) {
-      setNotice(readApiError(error) ?? t('catalog.reviewFailed'));
+      setNotice({
+        tone: 'error',
+        text: readApiError(error) ?? t('catalog.reviewFailed'),
+      });
     } finally {
       setSavingReview(false);
     }
@@ -94,43 +116,60 @@ export function CatalogPage() {
   };
 
   return (
-    <section className="card">
-      <h2>{t('catalog.title')}</h2>
-      <form className="inline-form" onSubmit={submit}>
-        <label>
-          {t('catalog.searchPlaceholder')}
-          <input
-            placeholder={t('catalog.searchPlaceholder')}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-          />
-        </label>
-        <label>
-          {t('catalog.genre')}
-          <select
-            value={genre}
-            onChange={(event) => {
-              setPage(1);
-              setGenre(event.target.value);
-            }}
-          >
-            <option value="">{t('catalog.genreAll')}</option>
-            {['TERROR', 'ROMANTICO', 'FANTASIA', 'CIENCIA_FICCION', 'POLICIACO', 'HISTORICO', 'AVENTURA', 'DRAMA', 'HUMOR', 'NO_FICCION'].map(
-              (value) => (
+    <section data-testid="catalog-page">
+      <header className="page-header">
+        <div>
+          <h2>{t('catalog.title')}</h2>
+          <p>{t('catalog.subtitle')}</p>
+        </div>
+      </header>
+
+      <div className="card catalog-toolbar">
+        <form className="inline-form" onSubmit={submit}>
+          <label>
+            {t('catalog.searchPlaceholder')}
+            <input
+              placeholder={t('catalog.searchPlaceholder')}
+              value={draft}
+              data-testid="catalog-search"
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </label>
+          <label>
+            {t('catalog.genre')}
+            <select
+              value={genre}
+              data-testid="catalog-genre"
+              onChange={(event) => {
+                setPage(1);
+                setGenre(event.target.value);
+              }}
+            >
+              <option value="">{t('catalog.genreAll')}</option>
+              {GENRES.map((value) => (
                 <option key={value} value={value}>
                   {genreLabel(t, value)}
                 </option>
-              ),
-            )}
-          </select>
-        </label>
-        <button type="submit">{t('catalog.search')}</button>
-      </form>
+              ))}
+            </select>
+          </label>
+          <button type="submit" data-testid="catalog-search-submit">
+            {t('catalog.search')}
+          </button>
+        </form>
+      </div>
+
       {notice ? (
-        <p className="alert status" role="status">
-          {notice}
+        <p
+          className={`alert ${notice.tone === 'error' ? 'error' : 'status'}`}
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+          data-testid="catalog-notice"
+          data-tone={notice.tone}
+        >
+          {notice.text}
         </p>
       ) : null}
+
       <QueryView
         status={status}
         error={materialsQuery.error}
@@ -139,98 +178,98 @@ export function CatalogPage() {
         isEmpty={materials.length === 0}
         empty={t('catalog.empty')}
       >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{t('catalog.table.title')}</th>
-                <th>{t('catalog.table.type')}</th>
-                <th>{t('catalog.table.genre')}</th>
-                <th>{t('catalog.table.branch')}</th>
-                <th>{t('catalog.table.price')}</th>
-                <th>{t('catalog.table.copies')}</th>
-                {canReserve ? <th>{t('catalog.reserve')}</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {materials.map((material, index) => {
-                const available = material.availableCopies ?? 0;
-                const total = material.totalCopies ?? 0;
-                return (
-                  <Fragment key={material.id}>
-                  <tr className="row-in" style={{ animationDelay: `${index * 45}ms` }}>
-                    <td>{material.title}</td>
-                    <td>{materialTypeLabel(t, material.materialType)}</td>
-                    <td>{material.genre ? genreLabel(t, material.genre) : t('common.notAvailable')}</td>
-                    <td>{branchLabel(t, material.homeBranchId)}</td>
-                    <td>
+        <div className="material-grid">
+          {materials.map((material, index) => {
+            const available = material.availableCopies ?? 0;
+            const total = material.totalCopies ?? 0;
+            return (
+              <article
+                key={material.id}
+                className="material-card row-in"
+                style={{ animationDelay: `${index * 45}ms` }}
+                data-testid={`material-card-${material.id}`}
+              >
+                <div
+                  className="material-card-stripe"
+                  data-genre={material.genre ?? undefined}
+                />
+                <div className="material-card-body">
+                  <h3 data-testid={`material-title-${material.id}`}>{material.title}</h3>
+                  <div className="material-card-meta">
+                    <span className="status-pill">{materialTypeLabel(t, material.materialType)}</span>
+                    <span className="status-pill">
+                      {material.genre ? genreLabel(t, material.genre) : t('common.notAvailable')}
+                    </span>
+                    <span className="status-pill">{branchLabel(t, material.homeBranchId)}</span>
+                  </div>
+                  <div className="material-card-stats">
+                    <span>
                       {formatMoney(material.basePrice) ?? t('common.notAvailable')}{' '}
                       {t('common.currency')}
-                    </td>
-                    <td>
-                      {t('catalog.copiesCount', {
-                        available,
-                        total,
-                      })}
-                    </td>
-                    {canReserve ? (
-                      <td>
+                    </span>
+                    <span>{t('catalog.copiesCount', { available, total })}</span>
+                  </div>
+                  {canReserve ? (
+                    <div className="material-card-actions">
+                      <button
+                        type="button"
+                        data-testid={`reserve-${material.id}`}
+                        disabled={available < 1 || reservingId === material.id}
+                        onClick={() => void reserve(material)}
+                      >
+                        {t('catalog.reserve')}
+                      </button>
+                      {material.materialType === 'LIBRO' ? (
                         <button
                           type="button"
-                          disabled={available < 1 || reservingId === material.id}
-                          onClick={() => void reserve(material)}
+                          className="secondary"
+                          onClick={() =>
+                            setReviewFor((current) => (current === material.id ? null : material.id))
+                          }
                         >
-                          {t('catalog.reserve')}
+                          {t('catalog.review')}
                         </button>
-                        {material.materialType === 'LIBRO' ? (
-                          <button type="button" onClick={() => setReviewFor(material.id)}>
-                            {t('catalog.review')}
-                          </button>
-                        ) : null}
-                      </td>
-                    ) : null}
-                  </tr>
-                  {reviewFor === material.id ? (
-                    <tr>
-                      <td colSpan={canReserve ? 7 : 6}>
-                        <form
-                          className="inline-form"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            void publishReview(material.id);
-                          }}
-                        >
-                          <label>
-                            {t('catalog.review')}
-                            <select value={rating} onChange={(event) => setRating(event.target.value)}>
-                              {['1', '2', '3', '4', '5'].map((value) => (
-                                <option key={value} value={value}>
-                                  {value}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <label>
-                            {t('catalog.reviewHint')}
-                            <input
-                              value={reviewBody}
-                              minLength={20}
-                              maxLength={500}
-                              onChange={(event) => setReviewBody(event.target.value)}
-                            />
-                          </label>
-                          <button type="submit" disabled={savingReview}>
-                            {t('catalog.reviewSave')}
-                          </button>
-                        </form>
-                      </td>
-                    </tr>
+                      ) : null}
+                    </div>
                   ) : null}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
+                </div>
+                {reviewFor === material.id ? (
+                  <div className="review-panel">
+                    <form
+                      className="form-grid"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void publishReview(material.id);
+                      }}
+                    >
+                      <label>
+                        {t('catalog.review')}
+                        <select value={rating} onChange={(event) => setRating(event.target.value)}>
+                          {['1', '2', '3', '4', '5'].map((value) => (
+                            <option key={value} value={value}>
+                              {value}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        {t('catalog.reviewHint')}
+                        <input
+                          value={reviewBody}
+                          minLength={20}
+                          maxLength={500}
+                          onChange={(event) => setReviewBody(event.target.value)}
+                        />
+                      </label>
+                      <button type="submit" disabled={savingReview}>
+                        {t('catalog.reviewSave')}
+                      </button>
+                    </form>
+                  </div>
+                ) : null}
+              </article>
+            );
+          })}
         </div>
         <Pager
           page={materialsQuery.data?.page ?? page}
