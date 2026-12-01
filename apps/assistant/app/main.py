@@ -13,7 +13,9 @@ from app.orchestrator import ModelUnavailable, model_unavailable_text, run_chat
 def _mysql_connection():
     host = os.environ.get("DB_HOST", "").strip()
     if not host:
-        return None
+        raise RuntimeError(
+            "DB_HOST is required. The assistant stores the thread in MySQL and does not keep it in process memory."
+        )
     return pymysql.connect(
         host=host,
         port=int(os.environ.get("DB_PORT", "3306")),

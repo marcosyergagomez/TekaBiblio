@@ -13,7 +13,7 @@
     "start:prod": "corepack pnpm -C apps/api start:prod",
     "start:prod:both": "corepack pnpm -C apps/api start:prod & corepack pnpm -C apps/web preview",
     "lint": "corepack pnpm -r --filter \"./apps/*\" lint",
-    "lint:md": "markdownlint-cli2 \"README.md\" \"docs/**/*.md\" \"apps/**/*.md\"",
+    "lint:md": "markdownlint-cli2 \"README.md\" \"apps/**/*.md\"",
     "lint:fix": "corepack pnpm -r --filter \"./apps/*\" lint:fix",
     "format": "corepack pnpm -r --filter \"./apps/*\" format",
     "format:check": "corepack pnpm -r --filter \"./apps/*\" format:check",

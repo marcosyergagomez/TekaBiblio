@@ -1,6 +1,6 @@
 # Asistente local
 
-Proceso Python que conversa con un modelo gratis de Ollama. No abre MySQL: pide los libros a la API de TekaBiblio.
+Proceso Python que conversa con un modelo gratis de Ollama. Los libros salen de la API. El hilo de la conversacion se guarda en MySQL y el proceso no arranca sin `DB_HOST`.
 
 ## Archivos
 
@@ -22,7 +22,7 @@ Proceso Python que conversa con un modelo gratis de Ollama. No abre MySQL: pide 
 ollama pull qwen2.5:3b
 ```
 
-2. En esta carpeta:
+2. En esta carpeta, con la misma base que la API (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`):
 
 ```bash
 python -m venv .venv

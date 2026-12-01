@@ -15,7 +15,6 @@ TekaBiblio/
 │  ├─ api/        # NestJS + MySQL
 │  ├─ assistant/  # FastAPI + Ollama
 │  └─ web/        # React + Vite
-├─ docs/
 ├─ docker-compose.yml
 ├─ package.json
 └─ pnpm-workspace.yaml
@@ -114,28 +113,11 @@ Archivo API (`apps/api/.env`):
 ## Seguridad operativa
 
 - Los endpoints privados requieren `Authorization: Bearer <token>`.
-- El modo inseguro por cabeceras (`x-user-id`, `x-user-role`, etc.) esta deshabilitado por defecto y solo se habilita con `ALLOW_INSECURE_HEADER_AUTH=1` o en `NODE_ENV=test`.
+- El modo inseguro por cabeceras (`x-user-id`, `x-user-role`, etc.) solo se habilita con `ALLOW_INSECURE_HEADER_AUTH=1`. `NODE_ENV=test` no lo activa. Produccion rechaza ese flag.
+- `GET /metrics` exige `METRICS_TOKEN` en cualquier entorno.
 - El login con password demo esta deshabilitado por defecto y requiere `ALLOW_DEMO_PASSWORD_AUTH=1`.
 - `JWT_SECRET` debe tener al menos 32 caracteres y no permite defaults inseguros en runtime normal.
 - Swagger se puede desactivar en produccion con `ENABLE_SWAGGER=0`.
-
-## Verificacion de ciberseguridad
-
-Controles automatizados implementados:
-- Workflow de seguridad en `.github/workflows/security.yml` con dependency review, CodeQL, audit de dependencias y check CSP.
-- Workflow de CI en `.github/workflows/ci.yml` con quality gate completo.
-- Contratos de auth/permisos en `apps/api/test/auth-permissions.contract.e2e-spec.ts`.
-
-Comandos de verificacion local recomendados:
-
-```bash
-pnpm security:audit
-pnpm security:csp:check
-pnpm -C apps/api test:contract
-pnpm quality:gate
-```
-
-Para enforcement estricto en merge, configurar Branch Protection en GitHub y marcar los checks de CI/Security como obligatorios.
 
 ## Scripts principales
 
@@ -173,40 +155,6 @@ pnpm -C apps/web build
 pnpm -C apps/web test
 pnpm -C apps/web test:e2e
 ```
-
-## Calidad y validacion
-
-Comando recomendado antes de merge:
-
-```bash
-pnpm lint
-pnpm lint:md
-pnpm typecheck
-pnpm test
-pnpm test:e2e
-pnpm test:e2e:web
-pnpm build
-```
-
-## Documentacion del proyecto
-
-Mapa canonicamente mantenido en:
-- `docs/README.md`
-
-Documentos de referencia frecuentes:
-- `docs/BIBLIA_PROYECTO_v2.md`
-- `docs/REGLAS_NEGOCIO_API_FRONTEND.md`
-- `docs/MATRIZ_PERMISOS_MVP.md`
-- `docs/DEPLOY_RELEASE.md`
-- `docs/OPERACION_DATOS.md`
-- `docs/OBSERVABILIDAD_SEGURIDAD_CONTINUA.md`
-- `docs/PLAN_IMPLEMENTACION_IA.md`
-
-## Contribucion
-
-1. Crear rama: `git checkout -b feature/nombre-cambio`
-2. Seguir Conventional Commits
-3. Abrir PR con cambios de codigo y documentacion sincronizados
 
 ## Licencia
 

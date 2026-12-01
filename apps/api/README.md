@@ -129,7 +129,7 @@ Para contratos detallados, usar Swagger cuando este habilitado.
 
 - Logs estructurados JSON en runtime.
 - `x-request-id` para trazabilidad por request.
-- Metricas Prometheus expuestas en `GET /metrics`.
+- `GET /metrics` solo responde con `Authorization: Bearer <METRICS_TOKEN>`. Sin token configurado responde 401.
 - Contadores de fallos de autenticacion y latencia de peticiones para alertas minimas.
 
 ## Capa de datos

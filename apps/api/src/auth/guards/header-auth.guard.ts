@@ -101,9 +101,6 @@ export class HeaderAuthGuard implements CanActivate {
   }
 
   private isInsecureHeaderAuthEnabled(): boolean {
-    return (
-      process.env.NODE_ENV === 'test' ||
-      process.env.ALLOW_INSECURE_HEADER_AUTH === '1'
-    );
+    return process.env.ALLOW_INSECURE_HEADER_AUTH === '1';
   }
 }

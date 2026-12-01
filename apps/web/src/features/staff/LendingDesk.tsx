@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
+import { readApiError } from '../../lib/api-error';
 import { branchLabel, membershipLevelLabel } from '../../lib/labels';
 import { buildCheckoutPayload } from './loan-risk';
 import { Field, type RunTask } from './staff-shared';
@@ -16,6 +17,8 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
   >([]);
   const [memberId, setMemberId] = useState('');
   const [copyId, setCopyId] = useState('');
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const reload = async () => {
     let memberResponse;
@@ -29,10 +32,9 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
         api.get('/copies', { params: { status: 'AVAILABLE', pageSize: 100 } }),
         api.get('/loans', { params: { status: 'ACTIVE', pageSize: 100 } }),
       ]);
-    } catch {
-      setMembers([]);
-      setCopies([]);
-      setLoans([]);
+    } catch (error) {
+      setLoadError(readApiError(error) ?? t('common.errorGeneric'));
+      setPhase('error');
       return;
     }
     const titles = new Map<string, string>(
@@ -52,6 +54,8 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
       ),
     );
     setLoans(loanResponse.data.items ?? []);
+    setLoadError(null);
+    setPhase('ready');
   };
 
   useEffect(() => {
@@ -100,7 +104,19 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
   };
 
   return (
-    <div className="grid two">
+    <div className="stack">
+      {phase === 'loading' && loans.length === 0 ? (
+        <p aria-live="polite">{t('common.loading')}</p>
+      ) : null}
+      {phase === 'error' ? (
+        <div className="alert error" role="alert">
+          <p>{loadError}</p>
+          <button type="button" onClick={() => void reload()}>
+            {t('common.retry')}
+          </button>
+        </div>
+      ) : null}
+      <div className="grid two">
       <form className="card form-grid" onSubmit={lend}>
         <h3>{t('staff.desk.lendTitle')}</h3>
         <Field label={t('staff.desk.member')}>
@@ -129,7 +145,9 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
       </form>
       <div className="card">
         <h3>{t('staff.desk.returnTitle')}</h3>
-        {loans.length === 0 ? <p className="empty">{t('staff.desk.emptyLoans')}</p> : null}
+        {phase === 'ready' && loans.length === 0 ? (
+          <p className="empty">{t('staff.desk.emptyLoans')}</p>
+        ) : null}
         <ul className="desk-list">
           {loans.map((loan) => (
             <li key={loan.id}>
@@ -145,6 +163,7 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </div>
   );

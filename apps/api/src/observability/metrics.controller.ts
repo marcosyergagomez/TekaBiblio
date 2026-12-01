@@ -30,14 +30,14 @@ export class MetricsController {
 
   private isMetricsRequestAllowed(authorization?: string): boolean {
     const configuredToken = process.env.METRICS_TOKEN;
-    if (configuredToken) {
-      const provided = authorization?.startsWith('Bearer ')
-        ? authorization.slice('Bearer '.length)
-        : '';
-      return this.tokensMatch(provided, configuredToken);
+    if (!configuredToken) {
+      return false;
     }
 
-    return process.env.NODE_ENV !== 'production';
+    const provided = authorization?.startsWith('Bearer ')
+      ? authorization.slice('Bearer '.length)
+      : '';
+    return this.tokensMatch(provided, configuredToken);
   }
 
   private tokensMatch(provided: string, expected: string): boolean {
