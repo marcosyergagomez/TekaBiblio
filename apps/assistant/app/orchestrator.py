@@ -10,9 +10,11 @@ from app.intents import (
     account_text,
     is_own_account_question,
     is_private_question,
+    is_rules_question,
     price_text,
     price_title,
     refusal,
+    rules_text,
 )
 from app.prompt import TOOLS, system_prompt
 
@@ -73,6 +75,15 @@ def run_chat(
         answer = refusal(locale)
         store.remember(conversation_id, message, answer)
         return _reply(conversation_id, answer, [], [{"name": "refused", "ok": True}], None)
+
+    if is_rules_question(message):
+        try:
+            payload = catalog.rules(authorization)
+        except CatalogError:
+            payload = {"member": False, "levels": []}
+        answer = rules_text(payload, message, locale)
+        store.remember(conversation_id, message, answer)
+        return _reply(conversation_id, answer, [], [{"name": "rules", "ok": True}], None)
 
     if is_own_account_question(message):
         try:

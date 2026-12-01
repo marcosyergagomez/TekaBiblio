@@ -36,6 +36,21 @@ class FakeCatalog:
     def quote_price(self, authorization: str, title: str) -> list[dict]:
         return []
 
+    def rules(self, authorization: str) -> dict:
+        return {
+            "member": True,
+            "level": "BRONCE",
+            "activeLoans": 1,
+            "slotsLeft": 1,
+            "yours": {
+                "level": "BRONCE",
+                "loanLimit": 2,
+                "bookDays": 14,
+                "renewalLimit": 1,
+            },
+            "levels": [],
+        }
+
 
 class ScriptedModel:
     def __init__(self) -> None:
@@ -128,6 +143,30 @@ class OrchestratorTest(unittest.TestCase):
             "conv-hidden",
         )
         self.assertIn("No puedo", hidden["answer"])
+
+        rules = run_chat(
+            ScriptedModel(),
+            FakeCatalog(),  # type: ignore[arg-type]
+            ConversationStore(),
+            "cuantos libros puedo alquilar a la vez",
+            "es",
+            "Bearer test",
+            "conv-rules",
+        )
+        self.assertIn("2 prestamos", rules["answer"])
+        self.assertIn("BRONCE", rules["answer"])
+
+        duration = run_chat(
+            ScriptedModel(),
+            FakeCatalog(),  # type: ignore[arg-type]
+            ConversationStore(),
+            "Cuanto puedo tener un libro?",
+            "es",
+            "Bearer test",
+            "conv-days",
+        )
+        self.assertIn("14 dias", duration["answer"])
+        self.assertNotIn("precio", duration["answer"])
 
 
 if __name__ == "__main__":

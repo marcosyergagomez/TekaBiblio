@@ -23,6 +23,7 @@ import { UpsertReviewDto } from './dto/upsert-review.dto';
 import { LibraryRepository } from './library.repository';
 import { RecommendationService } from './recommendation.service';
 import { ReviewsService } from './reviews.service';
+import { allLevelRules, rulesForLevel } from './membership-rules';
 import { normalizeBranch, normalizeGenre } from './tool-args';
 
 @Controller()
@@ -112,6 +113,28 @@ export class AssistantController {
 
     const loans = await this.library.myLoans(req.user.memberId);
     return { member: true, loans };
+  }
+
+  @Post('tools/rules')
+  async rules(@Req() req: Request & { user?: RequestUser }) {
+    const levels = allLevelRules();
+    if (!req.user?.memberId) {
+      return { member: false, levels };
+    }
+
+    const level = await this.library.memberLevel(req.user.memberId);
+    const loans = await this.library.myLoans(req.user.memberId);
+    const activeLoans = loans.filter((loan) => loan.status === 'ACTIVE').length;
+    const yours = level ? rulesForLevel(level) : null;
+    return {
+      member: true,
+      level,
+      activeLoans,
+      slotsLeft:
+        yours === null ? null : Math.max(0, yours.loanLimit - activeLoans),
+      yours,
+      levels,
+    };
   }
 
   @Post('tools/price')

@@ -29,6 +29,9 @@ class TekaBiblioClient:
     def my_loans(self, authorization: str) -> dict:
         return self._object("/assistant/tools/mine", authorization, {})
 
+    def rules(self, authorization: str) -> dict:
+        return self._object("/assistant/tools/rules", authorization, {})
+
     def quote_price(self, authorization: str, title: str) -> list[dict]:
         payload = self._object("/assistant/tools/price", authorization, {"title": title})
         items = payload.get("items")
