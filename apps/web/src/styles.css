@@ -1034,7 +1034,7 @@ td {
 
 .material-grid[data-view='compact'] .material-card-body {
   gap: 8px;
-  padding: 12px 12px 14px;
+  padding: 14px 14px 14px 16px;
 }
 
 .material-grid[data-view='compact'] .material-card h3 {
@@ -1055,46 +1055,49 @@ td {
   gap: 10px;
 }
 
-.material-grid[data-view='list'] .material-card {
-  grid-template-columns: 6px minmax(0, 1fr);
-  align-items: stretch;
-}
-
-.material-grid[data-view='list'] .material-card-stripe {
-  height: auto;
-  min-height: 100%;
-}
-
 .material-grid[data-view='list'] .material-card-body {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(160px, 0.7fr) auto;
+  grid-template-areas:
+    'top top top'
+    'title meta actions'
+    'line meta actions'
+    'footer footer actions'
+    'review review review';
   align-items: center;
-  gap: 12px 18px;
-  padding: 14px 16px;
+  column-gap: 18px;
+  row-gap: 8px;
+  padding: 16px 18px 16px 20px;
 }
 
-.material-grid[data-view='list'] .material-card-heading {
-  flex: 1 1 220px;
-  min-width: 0;
+.material-grid[data-view='list'] .material-card-top {
+  grid-area: top;
 }
 
-.material-grid[data-view='list'] .material-card-meta {
-  flex: 1 1 180px;
+.material-grid[data-view='list'] .material-card h3 {
+  grid-area: title;
 }
 
-.material-grid[data-view='list'] .material-card-stats {
-  flex: 0 1 auto;
-  min-width: 140px;
+.material-grid[data-view='list'] .material-card-line {
+  grid-area: line;
+  margin: 0;
+}
+
+.material-grid[data-view='list'] .material-card-footer {
+  grid-area: footer;
+  border-top: 0;
+  padding-top: 0;
 }
 
 .material-grid[data-view='list'] .material-card-actions {
-  flex: 0 0 auto;
-  margin-left: auto;
+  grid-area: actions;
+  justify-content: flex-end;
 }
 
 .material-grid[data-view='list'] .review-panel {
+  grid-area: review;
   width: 100%;
-  padding: 0 16px 14px;
+  padding: 4px 0 0;
 }
 
 .material-card {
@@ -1102,14 +1105,57 @@ td {
   gap: 0;
   padding: 0;
   overflow: hidden;
-  background: var(--panel);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), var(--panel));
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
+  position: relative;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     border-color 0.18s ease;
+}
+
+.material-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--genre-default);
+}
+
+.material-card[data-genre='TERROR']::before {
+  background: var(--genre-terror);
+}
+.material-card[data-genre='ROMANTICO']::before {
+  background: var(--genre-romantico);
+}
+.material-card[data-genre='FANTASIA']::before {
+  background: var(--genre-fantasia);
+}
+.material-card[data-genre='CIENCIA_FICCION']::before {
+  background: var(--genre-ciencia);
+}
+.material-card[data-genre='POLICIACO']::before {
+  background: var(--genre-policiaco);
+}
+.material-card[data-genre='HISTORICO']::before {
+  background: var(--genre-historico);
+}
+.material-card[data-genre='AVENTURA']::before {
+  background: var(--genre-aventura);
+}
+.material-card[data-genre='DRAMA']::before {
+  background: var(--genre-drama);
+}
+.material-card[data-genre='HUMOR']::before {
+  background: var(--genre-humor);
+}
+.material-card[data-genre='NO_FICCION']::before {
+  background: var(--genre-noficcion);
 }
 
 .material-card:hover {
@@ -1118,11 +1164,92 @@ td {
   border-color: var(--line-strong);
 }
 
-.material-card-heading {
+.material-card-body {
+  display: grid;
+  gap: 10px;
+  padding: 16px 16px 18px 18px;
+}
+
+.material-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.material-card-eyebrow {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.material-stock {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.material-stock[data-state='open'] {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: rgba(6, 118, 71, 0.16);
+}
+
+.material-stock[data-state='low'] {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: rgba(180, 83, 9, 0.18);
+}
+
+.material-stock[data-state='closed'] {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.16);
+}
+
+.material-card h3 {
+  margin: 0;
+  font-size: 1.18rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.material-card-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.material-card-footer {
+  display: flex;
+  align-items: end;
   justify-content: space-between;
   gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(213, 221, 229, 0.7);
+}
+
+.material-price {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.material-price small {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .material-rating {
@@ -1131,7 +1258,7 @@ td {
   justify-items: end;
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   line-height: 1.2;
 }
 
@@ -1141,76 +1268,98 @@ td {
   font-family: var(--font-display);
 }
 
-.material-card-stripe {
-  height: 6px;
-  background: var(--genre-default);
-}
-
-.material-card-stripe[data-genre='TERROR'] {
-  background: var(--genre-terror);
-}
-.material-card-stripe[data-genre='ROMANTICO'] {
-  background: var(--genre-romantico);
-}
-.material-card-stripe[data-genre='FANTASIA'] {
-  background: var(--genre-fantasia);
-}
-.material-card-stripe[data-genre='CIENCIA_FICCION'] {
-  background: var(--genre-ciencia);
-}
-.material-card-stripe[data-genre='POLICIACO'] {
-  background: var(--genre-policiaco);
-}
-.material-card-stripe[data-genre='HISTORICO'] {
-  background: var(--genre-historico);
-}
-.material-card-stripe[data-genre='AVENTURA'] {
-  background: var(--genre-aventura);
-}
-.material-card-stripe[data-genre='DRAMA'] {
-  background: var(--genre-drama);
-}
-.material-card-stripe[data-genre='HUMOR'] {
-  background: var(--genre-humor);
-}
-.material-card-stripe[data-genre='NO_FICCION'] {
-  background: var(--genre-noficcion);
-}
-
-.material-card-body {
-  display: grid;
-  gap: 10px;
-  padding: 16px 16px 18px;
-}
-
-.material-card h3 {
-  margin: 0;
-  font-size: 1.15rem;
-  line-height: 1.25;
-}
-
-.material-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.material-card-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
 .material-card-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+.material-card-actions button:not(.secondary) {
+  min-width: 7.5rem;
+}
+
 .review-panel {
-  padding: 0 16px 16px;
+  padding: 0 16px 16px 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field .field-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+[data-testid='staff-page'] .tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 4px;
+  border-radius: 12px;
+  background: rgba(20, 33, 43, 0.05);
+  border: 1px solid var(--line);
+}
+
+[data-testid='staff-page'] .tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 600;
+  padding: 9px 14px;
+}
+
+[data-testid='staff-page'] .tab:hover:not(:disabled) {
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--ink);
+}
+
+[data-testid='staff-page'] .tab[aria-pressed='true'] {
+  background: var(--panel);
+  color: var(--accent-strong);
+  border-color: rgba(15, 118, 110, 0.2);
+  box-shadow: var(--shadow-soft);
+}
+
+[data-testid='staff-page'] .card {
+  border-color: rgba(183, 195, 207, 0.9);
+  box-shadow: var(--shadow-soft);
+}
+
+[data-testid='staff-page'] .card > h3,
+[data-testid='staff-page'] .section-head h3 {
+  margin: 0 0 4px;
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+[data-testid='staff-page'] .form-grid {
+  gap: 12px;
+}
+
+[data-testid='staff-page'] .form-grid > h3 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2px;
+}
+
+[data-testid='staff-page'] .kpi-grid {
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+}
+
+[data-testid='staff-page'] .kpi-tile {
+  background:
+    linear-gradient(180deg, #ffffff, var(--panel-soft));
+}
+
+[data-testid='staff-page'] .desk-list li,
+[data-testid='staff-page'] .queue-row {
+  border-radius: 12px;
+  background: var(--panel-soft);
 }
 
 .item-list {
@@ -1262,7 +1411,8 @@ td {
   border: 1px solid var(--line);
 }
 
-.tab[aria-selected='true'] {
+.tab[aria-selected='true'],
+.tab[aria-pressed='true'] {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
@@ -1809,6 +1959,33 @@ td {
   .view-switcher-btn {
     flex: 1 1 0;
     justify-content: center;
+  }
+
+  .material-grid[data-view='list'] .material-card-body {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'top'
+      'title'
+      'line'
+      'footer'
+      'actions'
+      'review';
+  }
+
+  .material-grid[data-view='list'] .material-card-actions {
+    justify-content: flex-start;
+  }
+
+  [data-testid='staff-page'] .kpi-grid {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  [data-testid='staff-page'] .tabs {
+    width: 100%;
+  }
+
+  [data-testid='staff-page'] .tab {
+    flex: 1 1 auto;
   }
 }
 

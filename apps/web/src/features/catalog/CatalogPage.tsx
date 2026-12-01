@@ -279,20 +279,46 @@ export function CatalogPage() {
             const available = material.availableCopies ?? 0;
             const total = material.totalCopies ?? 0;
             const reviewCount = material.ratingCount ?? 0;
+            const stockState =
+              available < 1 ? 'closed' : available === 1 || (total > 0 && available / total <= 0.34)
+                ? 'low'
+                : 'open';
+            const stockLabel =
+              stockState === 'closed'
+                ? t('catalog.copiesClosed')
+                : stockState === 'low'
+                  ? t('catalog.copiesLow')
+                  : t('catalog.copiesOpen');
             return (
               <article
                 key={material.id}
                 className="material-card row-in"
                 style={{ animationDelay: `${index * 45}ms` }}
                 data-testid={`material-card-${material.id}`}
+                data-genre={material.genre ?? undefined}
               >
-                <div
-                  className="material-card-stripe"
-                  data-genre={material.genre ?? undefined}
-                />
                 <div className="material-card-body">
-                  <div className="material-card-heading">
-                    <h3 data-testid={`material-title-${material.id}`}>{material.title}</h3>
+                  <div className="material-card-top">
+                    <p className="material-card-eyebrow">
+                      {material.genre ? genreLabel(t, material.genre) : t('common.notAvailable')}
+                    </p>
+                    <span className="material-stock" data-state={stockState}>
+                      {stockLabel}
+                    </span>
+                  </div>
+                  <h3 data-testid={`material-title-${material.id}`}>{material.title}</h3>
+                  <p className="material-card-line">
+                    {materialTypeLabel(t, material.materialType)}
+                    <span aria-hidden="true"> · </span>
+                    {branchLabel(t, material.homeBranchId)}
+                    <span aria-hidden="true"> · </span>
+                    {t('catalog.copiesCount', { available, total })}
+                  </p>
+                  <div className="material-card-footer">
+                    <span className="material-price">
+                      {formatMoney(material.basePrice) ?? t('common.notAvailable')}{' '}
+                      <small>{t('common.currency')}</small>
+                    </span>
                     <span className="material-rating" title={t('catalog.ratingHint')}>
                       <strong>{formatRating(material.ratingAvg)}</strong>
                       <span>
@@ -301,20 +327,6 @@ export function CatalogPage() {
                           : t('catalog.ratingNone')}
                       </span>
                     </span>
-                  </div>
-                  <div className="material-card-meta">
-                    <span className="status-pill">{materialTypeLabel(t, material.materialType)}</span>
-                    <span className="status-pill">
-                      {material.genre ? genreLabel(t, material.genre) : t('common.notAvailable')}
-                    </span>
-                    <span className="status-pill">{branchLabel(t, material.homeBranchId)}</span>
-                  </div>
-                  <div className="material-card-stats">
-                    <span>
-                      {formatMoney(material.basePrice) ?? t('common.notAvailable')}{' '}
-                      {t('common.currency')}
-                    </span>
-                    <span>{t('catalog.copiesCount', { available, total })}</span>
                   </div>
                   {canReserve ? (
                     <div className="material-card-actions">

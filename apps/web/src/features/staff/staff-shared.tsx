@@ -24,8 +24,8 @@ export function failureMessage(error: unknown, fallback: string): string {
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label>
-      <span>{label}</span>
+    <label className="field">
+      <span className="field-label">{label}</span>
       {children}
     </label>
   );

@@ -5,15 +5,15 @@
   },
   "nav": {
     "profile": "Perfil",
-    "catalog": "Catalogo",
+    "catalog": "Catálogo",
     "assistant": "Asistente",
-    "loans": "Mis prestamos",
+    "loans": "Mis préstamos",
     "reservations": "Mis reservas",
     "staff": "Operativa staff",
     "queue": "Cola",
     "primary": "Principal",
-    "openMenu": "Abrir menu",
-    "closeMenu": "Cerrar menu"
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "language": {
     "label": "Idioma",
@@ -21,17 +21,17 @@
     "en": "EN"
   },
   "auth": {
-    "logout": "Cerrar sesion",
+    "logout": "Cerrar sesión",
     "loginTitle": "Acceso a la red",
-    "loginDescription": "Entra con tu cuenta para operar catalogo, prestamos y mostrador segun tu rol.",
+    "loginDescription": "Entra con tu cuenta para operar catálogo, préstamos y mostrador según tu rol.",
     "kicker": "Red de sedes",
-    "aside": "Prestamos, reservas y caja, con el alcance de cada rol.",
-    "demoHint": "Entorno de demostracion: elige un perfil para rellenar el acceso.",
+    "aside": "Préstamos, reservas y caja, con el alcance de cada rol.",
+    "demoHint": "Entorno de demostración: elige un perfil para rellenar el acceso.",
     "email": "Email",
-    "password": "Password",
+    "password": "Contraseña",
     "submitIdle": "Entrar",
-    "submitLoading": "Entrando...",
-    "loginError": "Credenciales invalidas o servidor no disponible.",
+    "submitLoading": "Entrando…",
+    "loginError": "Credenciales inválidas o servidor no disponible.",
     "demoUsers": {
       "adminGlobal": "Admin Global",
       "adminBranch": "Admin Sede",
@@ -40,18 +40,18 @@
     }
   },
   "common": {
-    "loading": "Cargando...",
-    "notAvailable": "-",
+    "loading": "Cargando…",
+    "notAvailable": "—",
     "currency": "EUR",
     "retry": "Reintentar",
     "empty": "No hay resultados.",
     "emptyTitle": "Nada que mostrar",
-    "errorGeneric": "No se pudo completar la operacion.",
+    "errorGeneric": "No se pudo completar la operación.",
     "unexpected": "La pantalla ha fallado.",
     "previous": "Anterior",
     "next": "Siguiente",
-    "page": "Pagina {{page}} de {{pages}}",
-    "invalidAmount": "El importe no es valido."
+    "page": "Página {{page}} de {{pages}}",
+    "invalidAmount": "El importe no es válido."
   },
   "profile": {
     "title": "Perfil actual",
@@ -59,18 +59,18 @@
     "cardEyebrow": "Carnet de acceso",
     "bannerEyebrow": "Sede activa",
     "bannerTitle": "Tu espacio en la red",
-    "bannerText": "Consulta el carnet, salta al catalogo o revisa prestamos y reservas sin salir del flujo.",
-    "shortcutsLabel": "Accesos rapidos",
-    "shortcutCatalogTitle": "Explorar catalogo",
-    "shortcutCatalogText": "Busca por titulo, estilo y disponibilidad en todas las sedes.",
-    "shortcutLoansTitle": "Mis prestamos",
-    "shortcutLoansCount": "{{count}} prestamos",
+    "bannerText": "Consulta el carnet, salta al catálogo o revisa préstamos y reservas sin salir del flujo.",
+    "shortcutsLabel": "Accesos rápidos",
+    "shortcutCatalogTitle": "Explorar catálogo",
+    "shortcutCatalogText": "Busca por título, estilo y disponibilidad en todas las sedes.",
+    "shortcutLoansTitle": "Mis préstamos",
+    "shortcutLoansCount": "{{count}} préstamos",
     "shortcutLoansText": "Vencimientos, importes y estado de cada ejemplar.",
     "shortcutReservationsTitle": "Mis reservas",
     "shortcutReservationsCount": "{{count}} reservas",
     "shortcutReservationsText": "Cola de recogida y caducidad de cada reserva.",
-    "ctaCatalog": "Ir al catalogo",
-    "ctaLoans": "Ver prestamos",
+    "ctaCatalog": "Ir al catálogo",
+    "ctaLoans": "Ver préstamos",
     "loadError": "No se pudo cargar el perfil actual.",
     "labels": {
       "userId": "Usuario",
@@ -80,36 +80,39 @@
     }
   },
   "catalog": {
-    "title": "Catalogo",
-    "subtitle": "Explora titulos por sede, estilo y disponibilidad.",
-    "searchPlaceholder": "Buscar por titulo",
+    "title": "Catálogo",
+    "subtitle": "Explora títulos por sede, estilo y disponibilidad.",
+    "searchPlaceholder": "Buscar por título",
     "search": "Buscar",
-    "empty": "No hay materiales para esa busqueda.",
+    "empty": "No hay materiales para esa búsqueda.",
     "copiesCount": "{{available}} disponibles / {{total}}",
+    "copiesOpen": "Disponible",
+    "copiesLow": "Últimos ejemplares",
+    "copiesClosed": "Agotado",
     "reserve": "Reservar",
     "reserved": "Reserva creada para {{title}}.",
     "reserveFailed": "No se pudo reservar.",
     "genre": "Estilo",
     "genreAll": "Todos los estilos",
-    "rating": "Puntuacion",
-    "ratingAll": "Cualquier puntuacion",
+    "rating": "Puntuación",
+    "ratingAll": "Cualquier puntuación",
     "ratingMin": "{{score}}+ estrellas",
-    "ratingHint": "Media de resenas de socios",
-    "ratingCount": "{{count}} resenas",
-    "ratingNone": "Sin resenas",
+    "ratingHint": "Media de reseñas de socios",
+    "ratingCount": "{{count}} reseñas",
+    "ratingNone": "Sin reseñas",
     "views": {
       "label": "Tipo de vista",
-      "grid": "Cuadricula",
+      "grid": "Cuadrícula",
       "compact": "Compacta",
       "list": "Lista"
     },
-    "review": "Resenar",
-    "reviewSave": "Publicar resena",
-    "reviewSaved": "Resena publicada. El asistente la tendra en cuenta.",
-    "reviewFailed": "No se pudo publicar la resena.",
-    "reviewHint": "Minimo 20 caracteres. Solo si tuviste el libro en prestamo.",
+    "review": "Reseñar",
+    "reviewSave": "Publicar reseña",
+    "reviewSaved": "Reseña publicada. El asistente la tendrá en cuenta.",
+    "reviewFailed": "No se pudo publicar la reseña.",
+    "reviewHint": "Mínimo 20 caracteres. Solo si tuviste el libro en préstamo.",
     "table": {
-      "title": "Titulo",
+      "title": "Título",
       "type": "Tipo",
       "genre": "Estilo",
       "branch": "Sede",
@@ -119,21 +122,21 @@
   },
   "assistant": {
     "title": "Bibliotecario",
-    "role": "Tu guia del catalogo",
-    "hint": "Puedes seguir la conversacion. Pide un estilo, pregunta por una sede o si un titulo esta libre.",
-    "placeholder": "Recomiendame un libro de terror",
+    "role": "Tu guía del catálogo",
+    "hint": "Puedes seguir la conversación. Pide un estilo, pregunta por una sede o si un título está libre.",
+    "placeholder": "Recomiéndame un libro de terror",
     "send": "Enviar",
     "launcher": "Bibliotecario",
     "close": "Cerrar chat",
-    "trace": "Detalle tecnico",
-    "typing": "Escribiendo...",
+    "trace": "Detalle técnico",
+    "typing": "Escribiendo…",
     "failed": "No se pudo consultar al asistente."
   },
   "loans": {
-    "title": "Mis prestamos",
-    "subtitle": "Prestamos activos y recientes con vencimiento e importe.",
-    "ctaCatalog": "Buscar en el catalogo",
-    "empty": "No tienes prestamos.",
+    "title": "Mis préstamos",
+    "subtitle": "Préstamos activos y recientes con vencimiento e importe.",
+    "ctaCatalog": "Buscar en el catálogo",
+    "empty": "No tienes préstamos.",
     "table": {
       "id": "ID",
       "type": "Tipo",
@@ -145,7 +148,7 @@
   "reservations": {
     "title": "Mis reservas",
     "subtitle": "Cola de recogida y caducidad de cada reserva.",
-    "ctaCatalog": "Reservar un titulo",
+    "ctaCatalog": "Reservar un título",
     "empty": "No tienes reservas.",
     "table": {
       "id": "ID",
@@ -158,31 +161,31 @@
   },
   "queue": {
     "title": "Cola de sede",
-    "description": "Reservas pendientes y envios entre sedes.",
+    "description": "Reservas pendientes y envíos entre sedes.",
     "reservations": "Reservas",
-    "shipments": "Envios",
+    "shipments": "Envíos",
     "markReady": "Lista para recoger",
-    "advance": "Cambiar estado del envio",
+    "advance": "Cambiar estado del envío",
     "emptyReservations": "No hay reservas.",
-    "emptyShipments": "No hay envios.",
+    "emptyShipments": "No hay envíos.",
     "updated": "Cola actualizada.",
     "failed": "No se pudo actualizar la cola."
   },
   "staff": {
-    "title": "Panel Staff",
-    "description": "Mostrador operativo: prestamo, catalogo, caja y lectura ejecutiva por pestanas.",
+    "title": "Panel staff",
+    "description": "Mostrador operativo: préstamo, catálogo, caja y lectura ejecutiva por pestañas.",
     "tabsLabel": "Secciones del panel",
     "tabs": {
       "desk": "Mostrador",
       "materials": "Materiales",
       "billing": "Sanciones y pagos",
-      "dashboard": "Dashboard"
+      "dashboard": "Cuadro de mando"
     },
     "resultTitle": "Resultado",
     "resultIdle": "Sin operaciones recientes",
     "resultSuccess": "{{label}} OK",
     "resultError": "{{label}}: {{message}}",
-    "unknownError": "Operacion fallida",
+    "unknownError": "Operación fallida",
     "desk": {
       "lendTitle": "Prestar ahora",
       "returnTitle": "Devoluciones de hoy",
@@ -191,20 +194,20 @@
       "member": "Socio",
       "copy": "Ejemplar disponible",
       "choose": "Elegir",
-      "emptyLoans": "No hay prestamos activos."
+      "emptyLoans": "No hay préstamos activos."
     },
     "actions": {
       "createMaterial": "Crear material",
       "updateMaterial": "Actualizar material",
-      "createLoan": "Crear prestamo",
-      "createPenalty": "Crear penalizacion",
+      "createLoan": "Crear préstamo",
+      "createPenalty": "Crear penalización",
       "registerPayment": "Registrar pago",
-      "loadDashboard": "Cargar dashboard",
-      "refreshDashboard": "Actualizar dashboard"
+      "loadDashboard": "Cargar cuadro de mando",
+      "refreshDashboard": "Actualizar cuadro de mando"
     },
     "forms": {
       "labels": {
-        "title": "Titulo",
+        "title": "Título",
         "type": "Tipo",
         "releaseDate": "Fecha",
         "homeBranch": "Sede",
@@ -214,47 +217,47 @@
         "copyId": "ID de ejemplar",
         "pickupBranch": "Sede de recogida",
         "membership": "Nivel",
-        "penaltyType": "Tipo de penalizacion",
+        "penaltyType": "Tipo de penalización",
         "amount": "Importe",
         "reason": "Motivo",
-        "penaltyId": "ID de penalizacion",
-        "loanId": "ID de prestamo",
-        "method": "Metodo"
+        "penaltyId": "ID de penalización",
+        "loanId": "ID de préstamo",
+        "method": "Método"
       },
       "createMaterial": {
         "title": "Alta de material",
         "placeholders": {
-          "title": "Titulo",
+          "title": "Título",
           "homeBranchId": "homeBranchId"
         },
         "button": "Crear material"
       },
       "updateMaterial": {
-        "title": "Edicion de material",
+        "title": "Edición de material",
         "placeholders": {
           "materialId": "materialId",
-          "title": "Nuevo titulo",
+          "title": "Nuevo título",
           "basePrice": "Nuevo precio"
         },
         "button": "Actualizar material",
-        "missingChange": "Indica un titulo o un precio."
+        "missingChange": "Indica un título o un precio."
       },
       "createLoan": {
-        "title": "Checkout de prestamo",
+        "title": "Checkout de préstamo",
         "placeholders": {
           "memberId": "memberId",
           "copyId": "copyId",
           "pickupBranchId": "pickupBranchId"
         },
-        "button": "Crear prestamo"
+        "button": "Crear préstamo"
       },
       "createPenalty": {
-        "title": "Registrar penalizacion",
+        "title": "Registrar penalización",
         "placeholders": {
           "memberId": "memberId",
           "reason": "Motivo"
         },
-        "button": "Crear penalizacion"
+        "button": "Crear penalización"
       },
       "registerPayment": {
         "title": "Cobro en caja",
@@ -267,15 +270,15 @@
       }
     },
     "dashboard": {
-      "title": "Dashboard ejecutivo",
-      "description": "Consulta rapida de ingresos y perdidas del entorno actual.",
-      "loans": "Prestamos",
+      "title": "Cuadro de mando",
+      "description": "Consulta rápida de ingresos y pérdidas del entorno actual.",
+      "loans": "Préstamos",
       "revenue": "Ingresos",
-      "losses": "Perdidas",
+      "losses": "Pérdidas",
       "lostCopies": "Ejemplares perdidos",
       "emptyTitle": "Sin snapshot",
-      "empty": "Carga el dashboard para ver prestamos, ingresos y perdidas.",
-      "invalid": "El dashboard no tiene el formato esperado."
+      "empty": "Carga el cuadro de mando para ver préstamos, ingresos y pérdidas.",
+      "invalid": "El cuadro de mando no tiene el formato esperado."
     }
   },
   "enums": {
@@ -295,19 +298,19 @@
     },
     "genre": {
       "TERROR": "Terror",
-      "ROMANTICO": "Romantico",
-      "FANTASIA": "Fantasia",
-      "CIENCIA_FICCION": "Ciencia ficcion",
+      "ROMANTICO": "Romántico",
+      "FANTASIA": "Fantasía",
+      "CIENCIA_FICCION": "Ciencia ficción",
       "POLICIACO": "Policiaco",
-      "HISTORICO": "Historico",
+      "HISTORICO": "Histórico",
       "AVENTURA": "Aventura",
       "DRAMA": "Drama",
       "HUMOR": "Humor",
-      "NO_FICCION": "No ficcion"
+      "NO_FICCION": "No ficción"
     },
     "materialType": {
       "LIBRO": "Libro",
-      "PELICULA": "Pelicula",
+      "PELICULA": "Película",
       "JUEGO_PC": "Juego PC",
       "JUEGO_PLAYSTATION": "Juego PlayStation",
       "JUEGO_XBOX": "Juego Xbox"
@@ -329,10 +332,10 @@
       "ORO": "Oro"
     },
     "penaltyType": {
-      "LATE_RETURN": "Devolucion tardia",
+      "LATE_RETURN": "Devolución tardía",
       "RESERVATION_EXPIRE": "Reserva expirada",
       "LOST_COPY": "Ejemplar perdido",
-      "DAMAGE": "Dano"
+      "DAMAGE": "Daño"
     },
     "paymentMethod": {
       "SIMULATED": "Simulado",
