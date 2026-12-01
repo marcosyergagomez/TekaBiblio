@@ -3,6 +3,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
+import { LibraryModule } from './library/library.module';
 import { LoansModule } from './loans/loans.module';
 import { MaterialsModule } from './materials/materials.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -17,6 +18,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     AuditModule,
     AuthModule,
     MaterialsModule,
+    LibraryModule,
     LoansModule,
     ReservationsModule,
     ReportsModule,

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { isStaffRole } from '../auth/accounts';
 import { useAuth } from '../auth/AuthProvider';
+import { AssistantPage } from '../features/assistant/AssistantPage';
 import { CatalogPage } from '../features/catalog/CatalogPage';
 import { MyLoansPage } from '../features/loans/MyLoansPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
@@ -50,6 +51,7 @@ export function AppShell() {
         <nav aria-label={t('nav.primary')}>
           <NavLink to="/profile">{t('nav.profile')}</NavLink>
           <NavLink to="/catalog">{t('nav.catalog')}</NavLink>
+          <NavLink to="/assistant">{t('nav.assistant')}</NavLink>
           <NavLink to="/my/loans">{t('nav.loans')}</NavLink>
           <NavLink to="/my/reservations">{t('nav.reservations')}</NavLink>
           {staff ? <NavLink to="/staff">{t('nav.staff')}</NavLink> : null}
@@ -64,6 +66,7 @@ export function AppShell() {
           <Routes>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/my/loans" element={<MyLoansPage />} />
           <Route path="/my/reservations" element={<MyReservationsPage />} />
           {staff ? <Route path="/staff" element={<StaffOpsPage />} /> : null}

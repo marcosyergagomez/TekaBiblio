@@ -44,7 +44,9 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -uroot -proot tekabiblio < apps/api/database/schema-v1.sql
           mysql -h 127.0.0.1 -uroot -proot tekabiblio < apps/api/database/seed-v1.sql
+          mysql -h 127.0.0.1 -uroot -proot tekabiblio < apps/api/database/seed-v2-library.sql
           mysql -h 127.0.0.1 -uroot -proot tekabiblio < apps/api/database/migrations/2026-04-11-auth-sessions.sql
+          mysql -h 127.0.0.1 -uroot -proot tekabiblio < apps/api/database/migrations/2026-12-01-library-assistant.sql
 
       - name: Create backup dump
         run: mysqldump -h 127.0.0.1 -uroot -proot --single-transaction tekabiblio > /tmp/tekabiblio-backup.sql

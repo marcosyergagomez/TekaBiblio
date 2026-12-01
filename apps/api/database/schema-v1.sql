@@ -46,6 +46,18 @@ CREATE TABLE members (
 CREATE TABLE materials (
   id VARCHAR(36) PRIMARY KEY,
   title VARCHAR(220) NOT NULL,
+  genre ENUM(
+    'TERROR',
+    'ROMANTICO',
+    'FANTASIA',
+    'CIENCIA_FICCION',
+    'POLICIACO',
+    'HISTORICO',
+    'AVENTURA',
+    'DRAMA',
+    'HUMOR',
+    'NO_FICCION'
+  ) NULL,
   material_type ENUM('LIBRO', 'PELICULA', 'JUEGO_PC', 'JUEGO_PLAYSTATION', 'JUEGO_XBOX') NOT NULL,
   release_date DATE NOT NULL,
   home_branch_id VARCHAR(36) NOT NULL,
@@ -199,7 +211,24 @@ CREATE TABLE auth_sessions (
   INDEX idx_auth_sessions_revoked (revoked_at)
 );
 
+CREATE TABLE material_reviews (
+  id VARCHAR(36) PRIMARY KEY,
+  material_id VARCHAR(36) NOT NULL,
+  member_id VARCHAR(36) NOT NULL,
+  rating TINYINT NOT NULL,
+  body VARCHAR(500) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reviews_material FOREIGN KEY (material_id) REFERENCES materials(id),
+  CONSTRAINT fk_reviews_member FOREIGN KEY (member_id) REFERENCES members(id),
+  CONSTRAINT uq_review_member_material UNIQUE (material_id, member_id),
+  CONSTRAINT chk_review_rating CHECK (rating BETWEEN 1 AND 5)
+);
+
 CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_materials_genre ON materials(genre);
+CREATE INDEX idx_reviews_material ON material_reviews (material_id);
+CREATE INDEX idx_reviews_member ON material_reviews (member_id);
 CREATE INDEX idx_members_level ON members(membership_level);
 CREATE INDEX idx_materials_type ON materials(material_type);
 CREATE INDEX idx_copies_status ON copies(status);

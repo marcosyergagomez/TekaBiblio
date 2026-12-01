@@ -72,6 +72,15 @@ async function bootstrap() {
     }),
   );
   expressApp.use(
+    '/assistant/chat',
+    rateLimit({
+      windowMs: authRateLimitWindowMs,
+      max: 20,
+      standardHeaders: true,
+      legacyHeaders: false,
+    }),
+  );
+  expressApp.use(
     '/auth/refresh',
     rateLimit({
       windowMs: authRateLimitWindowMs,

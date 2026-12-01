@@ -10,6 +10,7 @@ import {
   assertMemoryStoreIsTestOnly,
   SqlStoreService,
 } from '../database/sql-store.service';
+import { BookGenre } from '../library/book-genre';
 import { MaterialType } from '../loans/loan-policies';
 import { paginateFromQuery, resolvePagination } from '../common/pagination';
 import { escapeLike, WhereBuilder } from '../common/where-builder';
@@ -23,6 +24,7 @@ import { CopyRecord, CopyStatus, MaterialRecord } from './materials.types';
 type MaterialRow = RowDataPacket & {
   id: string;
   title: string;
+  genre: string | null;
   materialType: string;
   releaseDate: Date | string;
   homeBranchId: string;
@@ -56,7 +58,7 @@ export class MaterialsRepository {
     }
 
     const rows = await this.sqlStore!.query<MaterialRow>(
-      `SELECT id, title, material_type AS materialType, release_date AS releaseDate,
+      `SELECT id, title, genre, material_type AS materialType, release_date AS releaseDate,
               home_branch_id AS homeBranchId, base_price AS basePrice
        FROM materials
        ORDER BY title ASC`,
@@ -65,6 +67,7 @@ export class MaterialsRepository {
     return rows.map((row) => ({
       id: row.id,
       title: row.title,
+      genre: (row.genre as MaterialRecord['genre']) ?? null,
       materialType: row.materialType as MaterialRecord['materialType'],
       releaseDate: this.dateToIsoDate(row.releaseDate),
       homeBranchId: row.homeBranchId,
@@ -95,6 +98,7 @@ export class MaterialsRepository {
     const material: MaterialRecord = {
       id: randomUUID(),
       title: input.title,
+      genre: input.genre ?? null,
       materialType: input.materialType,
       releaseDate: input.releaseDate,
       homeBranchId: input.homeBranchId,
@@ -107,11 +111,12 @@ export class MaterialsRepository {
     }
 
     await this.sqlStore!.execute(
-      `INSERT INTO materials (id, title, material_type, release_date, home_branch_id, base_price)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO materials (id, title, genre, material_type, release_date, home_branch_id, base_price)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         material.id,
         material.title,
+        material.genre ?? null,
         material.materialType,
         material.releaseDate,
         material.homeBranchId,
@@ -163,7 +168,7 @@ export class MaterialsRepository {
     }
 
     const rows = await this.sqlStore!.query<MaterialRow>(
-      `SELECT id, title, material_type AS materialType, release_date AS releaseDate,
+      `SELECT id, title, genre, material_type AS materialType, release_date AS releaseDate,
               home_branch_id AS homeBranchId, base_price AS basePrice
        FROM materials
        WHERE id = ?
@@ -179,6 +184,7 @@ export class MaterialsRepository {
     return {
       id: row.id,
       title: row.title,
+      genre: (row.genre as MaterialRecord['genre']) ?? null,
       materialType: row.materialType as MaterialRecord['materialType'],
       releaseDate: this.dateToIsoDate(row.releaseDate),
       homeBranchId: row.homeBranchId,
@@ -360,6 +366,10 @@ export class MaterialsRepository {
       items = items.filter((item) => item.materialType === query.materialType);
     }
 
+    if (query.genre) {
+      items = items.filter((item) => item.genre === query.genre);
+    }
+
     if (query.homeBranchId) {
       items = items.filter((item) => item.homeBranchId === query.homeBranchId);
     }
@@ -413,6 +423,7 @@ export class MaterialsRepository {
     const next: MaterialRecord = {
       ...current,
       title: input.title ?? current.title,
+      genre: input.genre ?? current.genre ?? null,
       materialType: input.materialType ?? current.materialType,
       releaseDate: input.releaseDate ?? current.releaseDate,
       homeBranchId: input.homeBranchId ?? current.homeBranchId,
@@ -426,10 +437,11 @@ export class MaterialsRepository {
 
     await this.sqlStore!.execute(
       `UPDATE materials
-       SET title = ?, material_type = ?, release_date = ?, home_branch_id = ?, base_price = ?
+       SET title = ?, genre = ?, material_type = ?, release_date = ?, home_branch_id = ?, base_price = ?
        WHERE id = ?`,
       [
         next.title,
+        next.genre ?? null,
         next.materialType,
         next.releaseDate,
         next.homeBranchId,
@@ -490,6 +502,7 @@ export class MaterialsRepository {
       where.raw("title LIKE ? ESCAPE '\\\\'", `%${escapeLike(query.q)}%`);
     }
     where.eq('material_type', query.materialType);
+    where.eq('genre', query.genre);
     where.eq('home_branch_id', query.homeBranchId);
     if (query.availableOnly) {
       where.raw(
@@ -501,7 +514,7 @@ export class MaterialsRepository {
       RowDataPacket & { total: number }
     >(`SELECT COUNT(*) AS total FROM materials ${where.sql()}`, where.values());
     const rows = await this.sqlStore!.query<MaterialRow>(
-      `SELECT id, title, material_type AS materialType, release_date AS releaseDate,
+      `SELECT id, title, genre, material_type AS materialType, release_date AS releaseDate,
               home_branch_id AS homeBranchId, base_price AS basePrice,
               (SELECT COUNT(*) FROM copies c WHERE c.material_id = materials.id) AS totalCopies,
               (SELECT COUNT(*) FROM copies c WHERE c.material_id = materials.id AND c.status = 'AVAILABLE') AS availableCopies
@@ -569,6 +582,7 @@ export class MaterialsRepository {
     return {
       id: row.id,
       title: row.title,
+      genre: (row.genre as MaterialRecord['genre']) ?? null,
       materialType: row.materialType as MaterialRecord['materialType'],
       releaseDate: this.dateToIsoDate(row.releaseDate),
       homeBranchId: row.homeBranchId,
@@ -608,6 +622,7 @@ export class MaterialsRepository {
     const material: MaterialRecord = {
       id: 'mat_00001',
       title: 'Dune',
+      genre: BookGenre.TERROR,
       materialType: MaterialType.LIBRO,
       releaseDate: '1965-08-01',
       homeBranchId: 'branch_centro',

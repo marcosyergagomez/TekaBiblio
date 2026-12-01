@@ -21,6 +21,7 @@ export type Page<T> = {
 export type Material = {
   id: string;
   title: string;
+  genre?: string | null;
   materialType: string;
   homeBranchId: string;
   basePrice: number;

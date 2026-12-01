@@ -6,6 +6,7 @@
   "nav": {
     "profile": "Profile",
     "catalog": "Catalog",
+    "assistant": "Assistant",
     "loans": "My loans",
     "reservations": "My reservations",
     "staff": "Staff operations",
@@ -67,13 +68,29 @@
     "reserve": "Reserve",
     "reserved": "Reservation created for {{title}}.",
     "reserveFailed": "The reservation could not be created.",
+    "genre": "Genre",
+    "genreAll": "All genres",
+    "review": "Review",
+    "reviewSave": "Publish review",
+    "reviewSaved": "Review published. The assistant will use it.",
+    "reviewFailed": "The review could not be published.",
+    "reviewHint": "At least 20 characters. Only if you borrowed the book.",
     "table": {
       "title": "Title",
       "type": "Type",
+      "genre": "Genre",
       "branch": "Branch",
       "price": "Price",
       "copies": "Copies"
     }
+  },
+  "assistant": {
+    "title": "Reading assistant",
+    "hint": "Ask for a genre. You will get books from the network, the branch, and the expected return date when a copy is on loan.",
+    "placeholder": "Recommend a horror book",
+    "send": "Ask",
+    "trace": "Turn trace",
+    "failed": "The assistant could not answer."
   },
   "loans": {
     "title": "My loans",
@@ -224,6 +241,18 @@
       "branch_sur": "South",
       "branch_este": "East",
       "branch_oeste": "West"
+    },
+    "genre": {
+      "TERROR": "Horror",
+      "ROMANTICO": "Romance",
+      "FANTASIA": "Fantasy",
+      "CIENCIA_FICCION": "Science fiction",
+      "POLICIACO": "Crime",
+      "HISTORICO": "Historical",
+      "AVENTURA": "Adventure",
+      "DRAMA": "Drama",
+      "HUMOR": "Humor",
+      "NO_FICCION": "Non-fiction"
     },
     "materialType": {
       "LIBRO": "Book",

@@ -1,3 +1,4 @@
+import { BookGenre } from '../library/book-genre';
 import { MaterialType } from '../loans/loan-policies';
 
 export enum CopyStatus {
@@ -11,6 +12,7 @@ export enum CopyStatus {
 export type MaterialRecord = {
   id: string;
   title: string;
+  genre?: BookGenre | null;
   materialType: MaterialType;
   releaseDate: string;
   homeBranchId: string;

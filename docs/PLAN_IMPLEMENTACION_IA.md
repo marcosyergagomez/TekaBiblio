@@ -2,8 +2,8 @@
 
 Autor: marcosyergagomez
 Fecha: 2026-11-30
-Revision: 2026-12-01. La recomendacion se apoya en el estilo del libro y en las resenas de los socios. La trama no forma parte del indice. Cada respuesta dice sede, si el ejemplar esta libre y, si esta prestado, la fecha prevista de devolucion.
-Estado: Propuesta. Este documento no describe comportamiento ya implementado.
+Revision: 2026-12-01. Implementado en codigo: columna `genre`, tabla `material_reviews`, seed de 1000 libros y 500 resenas (`seed-v2-library.sql`), API de resenas, ranking y `POST /assistant/chat`. Sin clave de modelo, un clasificador local traduce el estilo y el servidor redacta sede, estado y `due_at`. Con `LLM_API_KEY`, el modelo solo elige el estilo cuando el clasificador no lo reconoce.
+Estado: Implementacion inicial en el repositorio. El contrato de esta pagina sigue siendo la referencia.
 Alcance: chatbot de recomendacion de libros del catalogo real, con resenas y disponibilidad por sede.
 
 Documentos que siguen mandando en su terreno:

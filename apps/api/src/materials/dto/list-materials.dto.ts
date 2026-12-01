@@ -1,5 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { BookGenre } from '../../library/book-genre';
 import { MaterialType } from '../../loans/loan-policies';
 
 export class ListMaterialsDto {
@@ -10,6 +11,10 @@ export class ListMaterialsDto {
   @IsOptional()
   @IsEnum(MaterialType)
   materialType?: MaterialType;
+
+  @IsOptional()
+  @IsEnum(BookGenre)
+  genre?: BookGenre;
 
   @IsOptional()
   @IsString()

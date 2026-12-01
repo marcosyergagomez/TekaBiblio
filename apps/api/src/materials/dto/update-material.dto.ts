@@ -7,12 +7,17 @@ import {
   IsString,
   Min,
 } from 'class-validator';
+import { BookGenre } from '../../library/book-genre';
 import { MaterialType } from '../../loans/loan-policies';
 
 export class UpdateMaterialDto {
   @IsOptional()
   @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsEnum(BookGenre)
+  genre?: BookGenre;
 
   @IsOptional()
   @IsEnum(MaterialType)

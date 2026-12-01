@@ -20,6 +20,10 @@ export function materialTypeLabel(t: TFunction, value?: string): string {
   return enumLabel(t, 'materialType', value);
 }
 
+export function genreLabel(t: TFunction, value?: string | null): string {
+  return enumLabel(t, 'genre', value ?? undefined);
+}
+
 export function loanStatusLabel(t: TFunction, value?: string): string {
   return enumLabel(t, 'loanStatus', value);
 }

@@ -6,6 +6,7 @@
   "nav": {
     "profile": "Perfil",
     "catalog": "Catalogo",
+    "assistant": "Asistente",
     "loans": "Mis prestamos",
     "reservations": "Mis reservas",
     "staff": "Operativa staff",
@@ -67,13 +68,29 @@
     "reserve": "Reservar",
     "reserved": "Reserva creada para {{title}}.",
     "reserveFailed": "No se pudo reservar.",
+    "genre": "Estilo",
+    "genreAll": "Todos los estilos",
+    "review": "Resenar",
+    "reviewSave": "Publicar resena",
+    "reviewSaved": "Resena publicada. El asistente la tendra en cuenta.",
+    "reviewFailed": "No se pudo publicar la resena.",
+    "reviewHint": "Minimo 20 caracteres. Solo si tuviste el libro en prestamo.",
     "table": {
       "title": "Titulo",
       "type": "Tipo",
+      "genre": "Estilo",
       "branch": "Sede",
       "price": "Precio",
       "copies": "Ejemplares"
     }
+  },
+  "assistant": {
+    "title": "Asistente de lecturas",
+    "hint": "Pide un estilo. Te dire que hay en la red, en que sede esta y, si esta prestado, cuando esta prevista la devolucion.",
+    "placeholder": "Recomiendame un libro de terror",
+    "send": "Preguntar",
+    "trace": "Traza del turno",
+    "failed": "No se pudo consultar al asistente."
   },
   "loans": {
     "title": "Mis prestamos",
@@ -224,6 +241,18 @@
       "branch_sur": "Sur",
       "branch_este": "Este",
       "branch_oeste": "Oeste"
+    },
+    "genre": {
+      "TERROR": "Terror",
+      "ROMANTICO": "Romantico",
+      "FANTASIA": "Fantasia",
+      "CIENCIA_FICCION": "Ciencia ficcion",
+      "POLICIACO": "Policiaco",
+      "HISTORICO": "Historico",
+      "AVENTURA": "Aventura",
+      "DRAMA": "Drama",
+      "HUMOR": "Humor",
+      "NO_FICCION": "No ficcion"
     },
     "materialType": {
       "LIBRO": "Libro",

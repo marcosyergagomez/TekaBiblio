@@ -101,6 +101,8 @@ Cabeceras aceptadas en ese modo:
 - `POST /auth/logout-all`
 - `GET /auth/me`
 - `GET /materials`, `POST /materials`, `PATCH /materials/:materialId`, `DELETE /materials/:materialId`
+- `GET /materials/:materialId/reviews`, `PUT /materials/:materialId/reviews`, `DELETE /materials/:materialId/reviews`
+- `POST /assistant/chat`
 - `GET /copies`, `POST /copies`, `PATCH /copies/:copyId/status`
 - `GET /loans/policies`, `GET /loans`, `POST /loans`, `POST /loans/renew`, `POST /loans/return`, `POST /loans/late-fee`, `GET /loans/:loanId`
 - `POST /reservations`, `GET /reservations`, `GET /reservations/:reservationId`, `POST /reservations/:reservationId/mark-ready`, `POST /reservations/expire-due`
