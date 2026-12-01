@@ -120,65 +120,80 @@ export function AppShell() {
         className="sidebar"
         aria-hidden={drawerClosed || undefined}
       >
+        <div className="sidebar-glow" aria-hidden="true" />
         <div className="sidebar-top">
           <div className="brand-lockup">
-            <BrandMark />
+            <span className="brand-mark-wrap">
+              <BrandMark />
+            </span>
             <div>
               <h1>{t('app.name')}</h1>
-              <p className="meta">{t('app.activeRole', { role: roleLabel(t, session.user.role) })}</p>
+              <p className="role-chip">{t('app.activeRole', { role: roleLabel(t, session.user.role) })}</p>
             </div>
           </div>
         </div>
         <nav aria-label={t('nav.primary')}>
-          <NavLink to="/profile" data-testid="nav-profile">
-            <NavIcon>
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M5 19c1.8-3.2 4-4.8 7-4.8S17.2 15.8 19 19" />
-            </NavIcon>
-            {t('nav.profile')}
+          <NavLink to="/profile" data-testid="nav-profile" className="sidebar-link">
+            <span className="sidebar-link-icon">
+              <NavIcon>
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 19c1.8-3.2 4-4.8 7-4.8S17.2 15.8 19 19" />
+              </NavIcon>
+            </span>
+            <span className="sidebar-link-label">{t('nav.profile')}</span>
           </NavLink>
-          <NavLink to="/catalog" data-testid="nav-catalog">
-            <NavIcon>
-              <path d="M5 5h6v14H7a2 2 0 0 1-2-2V5Z" />
-              <path d="M13 5h6v12a2 2 0 0 1-2 2h-4V5Z" />
-            </NavIcon>
-            {t('nav.catalog')}
+          <NavLink to="/catalog" data-testid="nav-catalog" className="sidebar-link">
+            <span className="sidebar-link-icon">
+              <NavIcon>
+                <path d="M5 5h6v14H7a2 2 0 0 1-2-2V5Z" />
+                <path d="M13 5h6v12a2 2 0 0 1-2 2h-4V5Z" />
+              </NavIcon>
+            </span>
+            <span className="sidebar-link-label">{t('nav.catalog')}</span>
           </NavLink>
-          <NavLink to="/my/loans" data-testid="nav-loans">
-            <NavIcon>
-              <path d="M7 4h10v16H7z" />
-              <path d="M10 8h4M10 12h4M10 16h2" />
-            </NavIcon>
-            {t('nav.loans')}
+          <NavLink to="/my/loans" data-testid="nav-loans" className="sidebar-link">
+            <span className="sidebar-link-icon">
+              <NavIcon>
+                <path d="M7 4h10v16H7z" />
+                <path d="M10 8h4M10 12h4M10 16h2" />
+              </NavIcon>
+            </span>
+            <span className="sidebar-link-label">{t('nav.loans')}</span>
           </NavLink>
-          <NavLink to="/my/reservations" data-testid="nav-reservations">
-            <NavIcon>
-              <rect x="4" y="5" width="16" height="14" rx="2" />
-              <path d="M8 3v4M16 3v4M4 10h16" />
-            </NavIcon>
-            {t('nav.reservations')}
+          <NavLink to="/my/reservations" data-testid="nav-reservations" className="sidebar-link">
+            <span className="sidebar-link-icon">
+              <NavIcon>
+                <rect x="4" y="5" width="16" height="14" rx="2" />
+                <path d="M8 3v4M16 3v4M4 10h16" />
+              </NavIcon>
+            </span>
+            <span className="sidebar-link-label">{t('nav.reservations')}</span>
           </NavLink>
           {staff ? (
-            <NavLink to="/staff" data-testid="nav-staff">
-              <NavIcon>
-                <path d="M4 19V7l8-3 8 3v12" />
-                <path d="M9 19v-6h6v6" />
-              </NavIcon>
-              {t('nav.staff')}
+            <NavLink to="/staff" data-testid="nav-staff" className="sidebar-link">
+              <span className="sidebar-link-icon">
+                <NavIcon>
+                  <path d="M4 19V7l8-3 8 3v12" />
+                  <path d="M9 19v-6h6v6" />
+                </NavIcon>
+              </span>
+              <span className="sidebar-link-label">{t('nav.staff')}</span>
             </NavLink>
           ) : null}
           {staff ? (
-            <NavLink to="/staff/queue" data-testid="nav-queue">
-              <NavIcon>
-                <path d="M5 7h14M5 12h10M5 17h7" />
-              </NavIcon>
-              {t('nav.queue')}
+            <NavLink to="/staff/queue" data-testid="nav-queue" className="sidebar-link">
+              <span className="sidebar-link-icon">
+                <NavIcon>
+                  <path d="M5 7h14M5 12h10M5 17h7" />
+                </NavIcon>
+              </span>
+              <span className="sidebar-link-label">{t('nav.queue')}</span>
             </NavLink>
           ) : null}
         </nav>
         <div className="sidebar-footer">
           <LanguageSwitcher />
-          <button type="button" onClick={logout} className="secondary" data-testid="logout">
+          <button type="button" onClick={logout} className="sidebar-logout" data-testid="logout">
             {t('auth.logout')}
           </button>
         </div>
