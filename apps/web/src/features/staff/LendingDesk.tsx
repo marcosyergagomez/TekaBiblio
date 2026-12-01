@@ -3,8 +3,24 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { readApiError } from '../../lib/api-error';
 import { branchLabel, membershipLevelLabel } from '../../lib/labels';
+import { StatusPill } from '../../components/ui';
 import { buildCheckoutPayload } from './loan-risk';
 import { Field, type RunTask } from './staff-shared';
+
+type DeskLoan = {
+  id: string;
+  memberId: string;
+  copyId: string;
+  dueDate: string;
+  status: string;
+  materialTitle?: string;
+  materialType?: string;
+  genre?: string | null;
+};
+
+function isDeskLoanOverdue(loan: DeskLoan, now = Date.now()): boolean {
+  return loan.status === 'ACTIVE' && new Date(loan.dueDate).getTime() < now;
+}
 
 export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
   const { t } = useTranslation();
@@ -12,9 +28,7 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
     { id: string; fullName: string; membershipLevel: string; homeBranchId: string }[]
   >([]);
   const [copies, setCopies] = useState<{ id: string; title: string; branchId: string }[]>([]);
-  const [loans, setLoans] = useState<
-    { id: string; memberId: string; copyId: string; dueDate: string; status: string }[]
-  >([]);
+  const [loans, setLoans] = useState<DeskLoan[]>([]);
   const [memberId, setMemberId] = useState('');
   const [copyId, setCopyId] = useState('');
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -149,19 +163,28 @@ export function LendingDesk({ busy, run }: { busy: boolean; run: RunTask }) {
           <p className="empty">{t('staff.desk.emptyLoans')}</p>
         ) : null}
         <ul className="desk-list">
-          {loans.map((loan) => (
-            <li key={loan.id}>
-              <span>
-                {loan.copyId} · {loan.memberId}
-              </span>
-              <button type="button" className="secondary" disabled={busy} onClick={() => renew(loan.id)}>
-                {t('staff.desk.renewAction')}
-              </button>
-              <button type="button" className="secondary" disabled={busy} onClick={() => giveBack(loan.id)}>
-                {t('staff.desk.returnAction')}
-              </button>
-            </li>
-          ))}
+          {loans.map((loan) => {
+            const title = loan.materialTitle ?? loan.copyId;
+            const overdue = isDeskLoanOverdue(loan);
+            return (
+              <li key={loan.id} className={overdue ? 'desk-list-item--risk' : undefined}>
+                <div className="desk-list-main">
+                  <strong>{title}</strong>
+                  <span className="meta">
+                    {loan.memberId} · {loan.copyId}
+                    {overdue ? ` · ${t('staff.desk.overdue')}` : ''}
+                  </span>
+                </div>
+                <StatusPill status={loan.status}>{loan.status}</StatusPill>
+                <button type="button" className="secondary" disabled={busy} onClick={() => renew(loan.id)}>
+                  {t('staff.desk.renewAction')}
+                </button>
+                <button type="button" className="secondary" disabled={busy} onClick={() => giveBack(loan.id)}>
+                  {t('staff.desk.returnAction')}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
       </div>

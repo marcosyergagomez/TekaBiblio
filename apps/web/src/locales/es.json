@@ -137,6 +137,7 @@
     "subtitle": "Préstamos activos y recientes con vencimiento e importe.",
     "ctaCatalog": "Buscar en el catálogo",
     "empty": "No tienes préstamos.",
+    "reference": "Ref. {{id}}",
     "table": {
       "id": "ID",
       "type": "Tipo",
@@ -169,7 +170,10 @@
     "emptyReservations": "No hay reservas.",
     "emptyShipments": "No hay envíos.",
     "updated": "Cola actualizada.",
-    "failed": "No se pudo actualizar la cola."
+    "failed": "No se pudo actualizar la cola.",
+    "queuedCount": "En cola",
+    "readyCount": "Listas para recoger",
+    "shipmentsActive": "Envíos activos"
   },
   "staff": {
     "title": "Panel staff",
@@ -180,6 +184,17 @@
       "materials": "Materiales",
       "billing": "Sanciones y pagos",
       "dashboard": "Cuadro de mando"
+    },
+    "rail": {
+      "label": "Acceso rápido",
+      "desk": "Mostrador",
+      "deskHint": "Préstamos y devoluciones",
+      "materials": "Catálogo",
+      "materialsHint": "Alta y edición de títulos",
+      "billing": "Caja",
+      "billingHint": "Sanciones y pagos",
+      "dashboard": "Riesgo",
+      "dashboardHint": "Ingresos y pérdidas"
     },
     "resultTitle": "Resultado",
     "resultIdle": "Sin operaciones recientes",
@@ -194,7 +209,8 @@
       "member": "Socio",
       "copy": "Ejemplar disponible",
       "choose": "Elegir",
-      "emptyLoans": "No hay préstamos activos."
+      "emptyLoans": "No hay préstamos activos.",
+      "overdue": "Vencido"
     },
     "actions": {
       "createMaterial": "Crear material",
@@ -344,3 +360,4 @@
     }
   }
 }
+

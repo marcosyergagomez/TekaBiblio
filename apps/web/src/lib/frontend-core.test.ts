@@ -11,8 +11,19 @@ import {
 } from '../features/staff/loan-risk';
 import { isAbortError, readApiError } from './api-error';
 import { formatDate, formatMoney, parseAmount, sumMoney } from './format';
+import { genreCoverColors, hashString } from './cover';
 import { fetchAllItems } from './paging';
 import { shouldAttemptRefresh } from './refresh-policy';
+
+describe('cover art', () => {
+  it('hashes strings deterministically and maps genres', () => {
+    expect(hashString('abc')).toBe(hashString('abc'));
+    expect(hashString('abc')).not.toBe(hashString('abd'));
+    const colors = genreCoverColors('FANTASIA', 'seed');
+    expect(colors.accentVar).toBe('--genre-fantasia');
+    expect(colors.wash).toMatch(/^hsl\(/);
+  });
+});
 
 describe('refresh policy', () => {
   it('does not refresh a failed login', () => {

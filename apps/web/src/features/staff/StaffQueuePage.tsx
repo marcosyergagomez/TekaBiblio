@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pager } from '../../components/Pager';
 import { QueryView } from '../../components/QueryView';
+import { StatusPill } from '../../components/ui';
 import { useQuery } from '../../hooks/useQuery';
 import { api } from '../../lib/api';
 import { readApiError } from '../../lib/api-error';
@@ -34,6 +35,11 @@ export function StaffQueuePage() {
   );
   const reservationItems = reservations.data?.items ?? [];
   const shipmentItems = shipments.data?.items ?? [];
+  const queuedCount = reservationItems.filter((item) => item.status === 'QUEUED').length;
+  const readyCount = reservationItems.filter((item) => item.status === 'READY_FOR_PICKUP').length;
+  const shipmentActive = shipmentItems.filter(
+    (item) => item.status !== 'DELIVERED' && item.status !== 'CANCELLED',
+  ).length;
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -69,6 +75,20 @@ export function StaffQueuePage() {
           {notice.text}
         </p>
       ) : null}
+      <div className="staff-board" data-testid="queue-board">
+        <div className="staff-board-tile">
+          <strong>{t('queue.queuedCount')}</strong>
+          <p>{queuedCount}</p>
+        </div>
+        <div className="staff-board-tile staff-board-tile--accent">
+          <strong>{t('queue.readyCount')}</strong>
+          <p>{readyCount}</p>
+        </div>
+        <div className="staff-board-tile">
+          <strong>{t('queue.shipmentsActive')}</strong>
+          <p>{shipmentActive}</p>
+        </div>
+      </div>
       <div className="card">
         <h3>{t('queue.reservations')}</h3>
         <QueryView
@@ -83,15 +103,15 @@ export function StaffQueuePage() {
             {reservationItems.map((reservation) => (
               <div key={reservation.id} className="queue-row">
                 <div className="queue-row-main">
-                  <strong>{reservation.materialId}</strong>
+                  <strong>{reservation.materialTitle ?? reservation.materialId}</strong>
                   <span className="meta">
                     {branchLabel(t, reservation.pickupBranchId)} ·{' '}
                     {t('reservations.table.queue')} {reservation.queuePosition}
                   </span>
                 </div>
-                <span className={`status-pill ${reservation.status}`}>
+                <StatusPill status={reservation.status}>
                   {reservationStatusLabel(t, reservation.status)}
-                </span>
+                </StatusPill>
                 {reservation.status === 'QUEUED' ? (
                   <button
                     type="button"
@@ -136,7 +156,7 @@ export function StaffQueuePage() {
                     {branchLabel(t, shipment.fromBranchId)} → {branchLabel(t, shipment.toBranchId)}
                   </span>
                 </div>
-                <span className={`status-pill ${shipment.status}`}>{shipment.status}</span>
+                <StatusPill status={shipment.status}>{shipment.status}</StatusPill>
                 <select
                   key={shipment.status}
                   aria-label={t('queue.advance')}

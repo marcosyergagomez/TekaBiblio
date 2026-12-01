@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { readApiError } from '../../lib/api-error';
+﻿import { readApiError } from '../../lib/api-error';
 
 export type Notice = {
   tone: 'success' | 'error';
@@ -22,11 +21,4 @@ export function failureMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      {children}
-    </label>
-  );
-}
+export { Field } from '../../components/ui/Field';

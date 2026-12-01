@@ -137,6 +137,7 @@
     "subtitle": "Active and recent loans with due dates and amounts.",
     "ctaCatalog": "Browse the catalog",
     "empty": "You have no loans.",
+    "reference": "Ref. {{id}}",
     "table": {
       "id": "ID",
       "type": "Type",
@@ -169,7 +170,10 @@
     "emptyReservations": "No reservations.",
     "emptyShipments": "No shipments.",
     "updated": "Queue updated.",
-    "failed": "The queue could not be updated."
+    "failed": "The queue could not be updated.",
+    "queuedCount": "Queued",
+    "readyCount": "Ready for pickup",
+    "shipmentsActive": "Active shipments"
   },
   "staff": {
     "title": "Staff panel",
@@ -180,6 +184,17 @@
       "materials": "Materials",
       "billing": "Penalties and payments",
       "dashboard": "Dashboard"
+    },
+    "rail": {
+      "label": "Quick focus",
+      "desk": "Desk",
+      "deskHint": "Lending and returns",
+      "materials": "Catalog",
+      "materialsHint": "Create and update titles",
+      "billing": "Cash desk",
+      "billingHint": "Penalties and payments",
+      "dashboard": "Risk view",
+      "dashboardHint": "Revenue and losses"
     },
     "resultTitle": "Result",
     "resultIdle": "No recent operations",
@@ -194,7 +209,8 @@
       "member": "Member",
       "copy": "Available copy",
       "choose": "Choose",
-      "emptyLoans": "No active loans."
+      "emptyLoans": "No active loans.",
+      "overdue": "Overdue"
     },
     "actions": {
       "createMaterial": "Create material",
@@ -344,3 +360,4 @@
     }
   }
 }
+

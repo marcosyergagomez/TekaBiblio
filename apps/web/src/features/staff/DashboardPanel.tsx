@@ -36,13 +36,13 @@ export function DashboardPanel({
               {formatMoney(dashboard.income.totals.totalRevenue)} {t('common.currency')}
             </p>
           </div>
-          <div className="kpi-tile">
+          <div className="kpi-tile kpi-tile--risk">
             <strong>{t('staff.dashboard.losses')}</strong>
             <p>
               {formatMoney(dashboard.losses.totals.estimatedLossAmount)} {t('common.currency')}
             </p>
           </div>
-          <div className="kpi-tile">
+          <div className="kpi-tile kpi-tile--risk">
             <strong>{t('staff.dashboard.lostCopies')}</strong>
             <p>{dashboard.losses.totals.lostCopies}</p>
           </div>

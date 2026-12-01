@@ -1,5 +1,6 @@
-import { FormEvent, useEffect, useState } from 'react';
+﻿import { FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CoverArt } from '../../components/CoverArt';
 import { useAuth } from '../../auth/AuthProvider';
 import { Pager } from '../../components/Pager';
 import { QueryView } from '../../components/QueryView';
@@ -297,6 +298,15 @@ export function CatalogPage() {
                 data-testid={`material-card-${material.id}`}
                 data-genre={material.genre ?? undefined}
               >
+                <div className="material-card-media">
+                  <CoverArt
+                    title={material.title}
+                    genre={material.genre}
+                    materialType={material.materialType}
+                    seed={material.id}
+                    size="medium"
+                  />
+                </div>
                 <div className="material-card-body">
                   <div className="material-card-top">
                     <p className="material-card-eyebrow">
@@ -400,3 +410,4 @@ export function CatalogPage() {
     </section>
   );
 }
+

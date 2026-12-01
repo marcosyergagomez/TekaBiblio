@@ -50,6 +50,9 @@ export type Loan = {
   id: string;
   memberId: string;
   materialType: string;
+  materialId?: string;
+  materialTitle?: string;
+  genre?: string | null;
   status: string;
   dueDate: string;
   returnedAt?: string;
@@ -61,6 +64,9 @@ export type Loan = {
 export type Reservation = {
   id: string;
   materialId: string;
+  materialTitle?: string;
+  genre?: string | null;
+  materialType?: string;
   pickupBranchId: string;
   status: string;
   queuePosition: number;
@@ -76,3 +82,4 @@ export type Penalty = {
 export type Profile = {
   user: SessionUser;
 };
+
