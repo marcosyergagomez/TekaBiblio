@@ -19,8 +19,11 @@ export class ReservationsController {
     UserRole.SOCIO,
   )
   @Post('reservations')
-  async createReservation(@Body() body: CreateReservationDto) {
-    return this.reservationsService.createReservation(body);
+  async createReservation(
+    @Body() body: CreateReservationDto,
+    @Req() req: Request & { user?: RequestUser },
+  ) {
+    return this.reservationsService.createReservation(body, req.user);
   }
 
   @Roles(
@@ -39,10 +42,6 @@ export class ReservationsController {
       ...query,
     };
 
-    if (user?.role === UserRole.SOCIO && user.memberId) {
-      scopedQuery.memberId = user.memberId;
-    }
-
     if (
       (user?.role === UserRole.ADMIN_SEDE ||
         user?.role === UserRole.BIBLIOTECARIO) &&
@@ -51,7 +50,7 @@ export class ReservationsController {
       scopedQuery.pickupBranchId = scopedQuery.pickupBranchId ?? user.branchId;
     }
 
-    return this.reservationsService.listReservations(scopedQuery);
+    return this.reservationsService.listReservations(scopedQuery, user);
   }
 
   @Roles(
@@ -61,8 +60,11 @@ export class ReservationsController {
     UserRole.SOCIO,
   )
   @Get('reservations/:reservationId')
-  async findReservation(@Param('reservationId') reservationId: string) {
-    return this.reservationsService.findReservation(reservationId);
+  async findReservation(
+    @Param('reservationId') reservationId: string,
+    @Req() req: Request & { user?: RequestUser },
+  ) {
+    return this.reservationsService.findReservation(reservationId, req.user);
   }
 
   @Roles(UserRole.ADMIN_GLOBAL, UserRole.ADMIN_SEDE, UserRole.BIBLIOTECARIO)
@@ -84,8 +86,11 @@ export class ReservationsController {
     UserRole.SOCIO,
   )
   @Get('shipments/:shipmentId')
-  async findShipment(@Param('shipmentId') shipmentId: string) {
-    return this.reservationsService.findShipment(shipmentId);
+  async findShipment(
+    @Param('shipmentId') shipmentId: string,
+    @Req() req: Request & { user?: RequestUser },
+  ) {
+    return this.reservationsService.findShipment(shipmentId, req.user);
   }
 
   @Roles(
@@ -104,10 +109,6 @@ export class ReservationsController {
       ...query,
     };
 
-    if (user?.role === UserRole.SOCIO && user.memberId) {
-      scopedQuery.memberId = user.memberId;
-    }
-
     if (
       (user?.role === UserRole.ADMIN_SEDE ||
         user?.role === UserRole.BIBLIOTECARIO) &&
@@ -116,7 +117,7 @@ export class ReservationsController {
       scopedQuery.toBranchId = scopedQuery.toBranchId ?? user.branchId;
     }
 
-    return this.reservationsService.listShipments(scopedQuery);
+    return this.reservationsService.listShipments(scopedQuery, user);
   }
 
   @Roles(UserRole.ADMIN_GLOBAL, UserRole.ADMIN_SEDE, UserRole.BIBLIOTECARIO)

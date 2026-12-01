@@ -1,8 +1,17 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, RequestMethod } from '@nestjs/common';
+import {
+  METHOD_METADATA,
+  PARAMTYPES_METADATA,
+  PATH_METADATA,
+  ROUTE_ARGS_METADATA,
+} from '@nestjs/common/constants';
+import { ModulesContainer } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
+import { getMetadataStorage } from 'class-validator';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { MEMBER_SCOPE_DENIED } from '../src/common/access-scope';
 import { SqlStoreService } from '../src/database/sql-store.service';
 
 type EnvSnapshot = {
@@ -161,4 +170,205 @@ describe('Auth and permissions contract (e2e)', () => {
 
     restoreEnv(env);
   });
+
+  it('binds socio identity to the JWT for every POST that accepts memberId', async () => {
+    const env = snapshotEnv();
+    process.env.NODE_ENV = 'test';
+    process.env.DB_DISABLE = '1';
+    process.env.JWT_SECRET = 'dev-contract-secret-at-least-32-chars';
+    process.env.ALLOW_INSECURE_HEADER_AUTH = '0';
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+
+    const ownMemberId = 'mbr_oro_01';
+    const otherMemberId = 'mbr_plata_01';
+    const socioToken = await login(
+      app,
+      'socio.oro@tekabiblio.local',
+      'Demo12345!',
+    );
+    const adminToken = await login(
+      app,
+      'admin.global@tekabiblio.local',
+      'Demo12345!',
+    );
+
+    const paths = memberIdPostPaths(app);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        '/loans',
+        '/payments',
+        '/penalties',
+        '/reservations',
+      ]),
+    );
+    expect(paths.filter((path) => path.includes(':'))).toEqual([]);
+
+    for (const path of paths) {
+      const response = await request(app.getHttpServer())
+        .post(path)
+        .set('Authorization', `Bearer ${socioToken}`)
+        .send({ memberId: otherMemberId });
+
+      assertMemberDenied(response, [ownMemberId, otherMemberId]);
+    }
+
+    const listed = await request(app.getHttpServer())
+      .get('/loans')
+      .query({ memberId: otherMemberId })
+      .set('Authorization', `Bearer ${socioToken}`);
+    assertMemberDenied(listed, [ownMemberId, otherMemberId]);
+
+    const created = await request(app.getHttpServer())
+      .post('/loans')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        memberId: otherMemberId,
+        copyId: 'copy_00001',
+        pickupBranchId: 'branch_centro',
+        membershipLevel: 'BRONCE',
+      })
+      .expect(201);
+
+    const foreignLoanId = created.body.id as string;
+    expect(foreignLoanId).toEqual(expect.any(String));
+
+    const foreignLoan = await request(app.getHttpServer())
+      .get(`/loans/${foreignLoanId}`)
+      .set('Authorization', `Bearer ${socioToken}`);
+    assertMemberDenied(foreignLoan, [ownMemberId, otherMemberId]);
+
+    restoreEnv(env);
+  });
 });
+
+type RouteArg = {
+  index: number;
+  data?: unknown;
+};
+
+function login(
+  app: INestApplication<App>,
+  email: string,
+  password: string,
+): Promise<string> {
+  return request(app.getHttpServer())
+    .post('/auth/login')
+    .send({ email, password })
+    .expect(201)
+    .then((response) => response.body.accessToken as string);
+}
+
+function assertMemberDenied(
+  response: request.Response,
+  hiddenIds: string[],
+): void {
+  expect(response.status).toBe(403);
+  const serialized = JSON.stringify(response.body);
+  expect(serialized).toContain(MEMBER_SCOPE_DENIED);
+  for (const id of hiddenIds) {
+    expect(serialized).not.toContain(id);
+  }
+}
+
+function memberIdPostPaths(app: INestApplication<App>): string[] {
+  const modules = app.get(ModulesContainer);
+  const paths = new Set<string>();
+
+  for (const moduleRef of modules.values()) {
+    for (const controller of moduleRef.controllers.values()) {
+      const metatype = controller.metatype as
+        | { prototype: object }
+        | undefined;
+      if (!metatype?.prototype) {
+        continue;
+      }
+
+      const prototype = metatype.prototype;
+      const controllerPath = routePath(
+        Reflect.getMetadata(PATH_METADATA, metatype),
+      );
+
+      for (const methodName of Object.getOwnPropertyNames(prototype)) {
+        const handler = (prototype as Record<string, unknown>)[methodName];
+        if (methodName === 'constructor' || typeof handler !== 'function') {
+          continue;
+        }
+
+        if (Reflect.getMetadata(METHOD_METADATA, handler) !== RequestMethod.POST) {
+          continue;
+        }
+
+        const args = Reflect.getMetadata(
+          ROUTE_ARGS_METADATA,
+          metatype,
+          methodName,
+        ) as Record<string, RouteArg> | undefined;
+        const paramtypes = Reflect.getMetadata(
+          PARAMTYPES_METADATA,
+          prototype,
+          methodName,
+        ) as unknown[] | undefined;
+
+        const declaresMemberId = Object.entries(args ?? {}).some(
+          ([key, arg]) => {
+            // Nest RouteParamtypes.BODY. The runtime enum is not a value import here.
+            if (Number(key.split(':')[0]) !== 3) {
+              return false;
+            }
+
+            if (arg.data === 'memberId') {
+              return true;
+            }
+
+            return dtoDeclaresMemberId(paramtypes?.[arg.index]);
+          },
+        );
+
+        if (!declaresMemberId) {
+          continue;
+        }
+
+        paths.add(
+          joinRoute(controllerPath, routePath(Reflect.getMetadata(PATH_METADATA, handler))),
+        );
+      }
+    }
+  }
+
+  return [...paths].sort();
+}
+
+function dtoDeclaresMemberId(metatype: unknown): boolean {
+  if (typeof metatype !== 'function') {
+    return false;
+  }
+
+  return getMetadataStorage()
+    .getTargetValidationMetadatas(metatype, '', false, false)
+    .some((metadata) => metadata.propertyName === 'memberId');
+}
+
+function routePath(value: unknown): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+
+  if (Array.isArray(value) && typeof value[0] === 'string') {
+    return value[0];
+  }
+
+  return '';
+}
+
+function joinRoute(controllerPath: string, methodPath: string): string {
+  const segments = `${controllerPath}/${methodPath}`
+    .split('/')
+    .filter((segment) => segment.length > 0);
+  return `/${segments.join('/')}`;
+}

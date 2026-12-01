@@ -12,6 +12,7 @@ import {
   branchScopeId,
   enforceBranchScope,
   enforceMemberScope,
+  resolveActorMemberId,
   scopedMemberFilter,
 } from '../common/access-scope';
 import { SqlStoreService } from '../database/sql-store.service';
@@ -115,8 +116,9 @@ export class LoansService {
     input: CreateLoanDto,
     user?: RequestUser,
   ): Promise<LoanRecord> {
+    const memberId = resolveActorMemberId(user, input.memberId);
     enforceBranchScope(user, [input.pickupBranchId]);
-    return this.inTransaction(() => this.openLoan(input));
+    return this.inTransaction(() => this.openLoan({ ...input, memberId }));
   }
 
   private async openLoan(input: CreateLoanDto): Promise<LoanRecord> {

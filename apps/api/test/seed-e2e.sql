@@ -23,3 +23,24 @@ VALUES
   ('mbr_bronce_01', 'u_member_bronce', 'branch_sur', 'BRONCE', 0.00),
   ('mbr_plata_01', 'u_member_plata', 'branch_este', 'PLATA', 0.00),
   ('mbr_oro_01', 'u_member_oro', 'branch_oeste', 'ORO', 0.00);
+
+INSERT INTO materials (
+  id, title, genre, material_type, release_date, home_branch_id, base_price
+) VALUES (
+  'mat_lib_0001',
+  'Faro rojo',
+  'TERROR',
+  'LIBRO',
+  '1990-01-02',
+  'branch_oeste',
+  2.50
+);
+
+INSERT INTO copies (id, material_id, branch_id, inventory_code, status)
+VALUES (
+  'copy_lib_0001',
+  'mat_lib_0001',
+  'branch_oeste',
+  'INV-LIB-0001',
+  'AVAILABLE'
+);

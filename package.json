@@ -48,7 +48,17 @@
   },
   "pnpm": {
     "overrides": {
-      "diff": "4.0.4"
+      "diff": "4.0.4",
+      "proxy-addr": "2.0.8",
+      "body-parser": "2.4.0",
+      "multer": "2.5.0",
+      "follow-redirects": "1.16.3",
+      "form-data@>=4.0.0 <4.0.6": "4.0.6",
+      "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
+      "react-router@>=7.0.0 <7.18.5": "7.18.7"
     }
+  },
+  "pnpmOverrideNotes": {
+    "react-router@>=7.0.0 <7.18.5": "GHSA-2rq8-3rm6-2w8f es un DoS de descubrimiento de rutas durante el SSR de React Router. La web es una SPA de Vite y no renderiza rutas en el servidor, así que el aviso no aplica al uso real. El override deja igualmente react-router en 7.18.7, la versión parcheada de la línea 7."
   }
 }

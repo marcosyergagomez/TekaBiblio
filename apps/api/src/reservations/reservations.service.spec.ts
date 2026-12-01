@@ -1,4 +1,5 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
+import { UserRole } from '../auth/user-role.enum';
 import { MaterialType, MembershipLevel } from '../loans/loan-policies';
 import { MaterialsRepository } from '../materials/materials.repository';
 import { MaterialsService } from '../materials/materials.service';
@@ -16,6 +17,46 @@ describe('ReservationsService', () => {
     materialsService = new MaterialsService(new MaterialsRepository());
     reservationsRepository = new ReservationsRepository();
     service = new ReservationsService(reservationsRepository, materialsService);
+  });
+
+  it('rejects a socio reservation for another member', async () => {
+    await expect(
+      service.createReservation(
+        {
+          memberId: 'member_2',
+          materialId: 'mat_00001',
+          sourceBranchId: 'branch_centro',
+          pickupBranchId: 'branch_centro',
+          membershipLevel: MembershipLevel.BRONCE,
+        },
+        {
+          userId: 'u_member',
+          role: UserRole.SOCIO,
+          memberId: 'member_1',
+          branchId: 'branch_sur',
+        },
+      ),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it('stores the token member id when a socio reserves for themselves', async () => {
+    const result = await service.createReservation(
+      {
+        memberId: 'member_1',
+        materialId: 'mat_00001',
+        sourceBranchId: 'branch_centro',
+        pickupBranchId: 'branch_centro',
+        membershipLevel: MembershipLevel.BRONCE,
+      },
+      {
+        userId: 'u_member',
+        role: UserRole.SOCIO,
+        memberId: 'member_1',
+        branchId: 'branch_sur',
+      },
+    );
+
+    expect(result.reservation.memberId).toBe('member_1');
   });
 
   it('creates local reservation ready for pickup with expiration window', async () => {

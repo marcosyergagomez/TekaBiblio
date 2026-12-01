@@ -1,13 +1,32 @@
+import os
+
+import pymysql
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from app.catalog import TekaBiblioClient
 from app.conversation import ConversationStore
 from app.ollama_model import OllamaModel
-from app.orchestrator import ModelUnavailable, run_chat
+from app.orchestrator import ModelUnavailable, model_unavailable_text, run_chat
+
+
+def _mysql_connection():
+    host = os.environ.get("DB_HOST", "").strip()
+    if not host:
+        return None
+    return pymysql.connect(
+        host=host,
+        port=int(os.environ.get("DB_PORT", "3306")),
+        user=os.environ.get("DB_USER", "root"),
+        password=os.environ.get("DB_PASSWORD", ""),
+        database=os.environ.get("DB_NAME", "tekabiblio"),
+        autocommit=False,
+        charset="utf8mb4",
+    )
+
 
 app = FastAPI(title="TekaBiblio assistant", version="2")
-store = ConversationStore()
+store = ConversationStore(connection=_mysql_connection())
 model = OllamaModel()
 catalog = TekaBiblioClient()
 
@@ -39,16 +58,7 @@ def chat(body: ChatRequest) -> dict:
         )
     except ModelUnavailable:
         conversation_id = body.conversationId or "local"
-        if locale == "en":
-            answer = (
-                "The local model is not running. Start Ollama and pull qwen2.5:3b. "
-                "The catalog and reviews still work."
-            )
-        else:
-            answer = (
-                "El modelo local no esta arrancado. Inicia Ollama y descarga qwen2.5:3b. "
-                "El catalogo y las resenas siguen disponibles."
-            )
+        answer = model_unavailable_text(locale)
         return {
             "conversationId": conversation_id,
             "answer": answer,
@@ -56,8 +66,8 @@ def chat(body: ChatRequest) -> dict:
             "tools": [],
             "trace": {
                 "promptVersion": "v2",
-                "grounding": "ok",
+                "grounding": "unavailable",
                 "genre": None,
-                "source": "ollama",
+                "source": "unavailable",
             },
         }

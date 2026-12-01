@@ -7,7 +7,12 @@ import {
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { RequestUser, UserRole } from '../auth/user-role.enum';
-import { branchScopeId, scopedMemberFilter } from '../common/access-scope';
+import {
+  actorBranchId,
+  branchScopeId,
+  resolveActorMemberId,
+  scopedMemberFilter,
+} from '../common/access-scope';
 import { paginateFromQuery } from '../common/pagination';
 import { LoansService } from '../loans/loans.service';
 import { CreateLoanPenaltyDto } from './dto/create-loan-penalty.dto';
@@ -30,12 +35,16 @@ export class PenaltiesService {
     input: CreatePenaltyDto,
     actor?: RequestUser,
   ): Promise<PenaltyRecord> {
-    const penalty = await this.penaltiesRepository.create(input);
+    const memberId = resolveActorMemberId(actor, input.memberId);
+    const penalty = await this.penaltiesRepository.create({
+      ...input,
+      memberId,
+    });
 
     if (actor) {
       await this.auditService.recordEvent({
         actorUserId: actor.userId,
-        branchId: actor.branchId,
+        branchId: actorBranchId(actor),
         action: 'PENALTY_CREATE',
         entityType: 'penalty',
         entityId: penalty.id,

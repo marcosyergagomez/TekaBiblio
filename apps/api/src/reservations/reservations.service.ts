@@ -5,6 +5,13 @@ import {
   Optional,
 } from '@nestjs/common';
 import { RowDataPacket } from 'mysql2/promise';
+import { RequestUser } from '../auth/user-role.enum';
+import {
+  enforceBranchScope,
+  enforceMemberScope,
+  resolveActorMemberId,
+  scopedMemberFilter,
+} from '../common/access-scope';
 import { SqlStoreService } from '../database/sql-store.service';
 import { MaterialsService } from '../materials/materials.service';
 import { CopyStatus } from '../materials/materials.types';
@@ -43,15 +50,20 @@ export class ReservationsService {
     @Optional() private readonly sqlStore?: SqlStoreService,
   ) {}
 
-  async createReservation(input: CreateReservationDto): Promise<{
+  async createReservation(
+    input: CreateReservationDto,
+    user?: RequestUser,
+  ): Promise<{
     reservation: ReservationRecord;
     shipment?: ShipmentRecord;
   }> {
+    const memberId = resolveActorMemberId(user, input.memberId);
+    const bound = { ...input, memberId };
     if (this.sqlStore?.isEnabled()) {
-      return this.sqlStore.transaction(() => this.createReservationWork(input));
+      return this.sqlStore.transaction(() => this.createReservationWork(bound));
     }
 
-    return this.createReservationWork(input);
+    return this.createReservationWork(bound);
   }
 
   private async createReservationWork(input: CreateReservationDto): Promise<{
@@ -140,26 +152,45 @@ export class ReservationsService {
     return { reservation, shipment };
   }
 
-  async findReservation(reservationId: string): Promise<ReservationRecord> {
-    return this.reservationsRepository.getReservationOrThrow(reservationId);
+  async findReservation(
+    reservationId: string,
+    user?: RequestUser,
+  ): Promise<ReservationRecord> {
+    const reservation =
+      await this.reservationsRepository.getReservationOrThrow(reservationId);
+    enforceMemberScope(user, reservation.memberId);
+    enforceBranchScope(user, [
+      reservation.sourceBranchId,
+      reservation.pickupBranchId,
+    ]);
+    return reservation;
   }
 
-  async findShipment(shipmentId: string): Promise<ShipmentRecord> {
-    return this.reservationsRepository.getShipmentOrThrow(shipmentId);
+  async findShipment(
+    shipmentId: string,
+    user?: RequestUser,
+  ): Promise<ShipmentRecord> {
+    const shipment =
+      await this.reservationsRepository.getShipmentOrThrow(shipmentId);
+    enforceMemberScope(user, shipment.memberId ?? '');
+    enforceBranchScope(user, [shipment.fromBranchId, shipment.toBranchId]);
+    return shipment;
   }
 
-  async listReservations(query: ListReservationsDto): Promise<{
+  async listReservations(
+    query: ListReservationsDto,
+    user?: RequestUser,
+  ): Promise<{
     items: ReservationRecord[];
     total: number;
     page: number;
     pageSize: number;
   }> {
+    const memberId = scopedMemberFilter(user, query.memberId);
     let items = await this.reservationsRepository.findReservations();
 
-    if (query.memberId) {
-      items = items.filter(
-        (reservation) => reservation.memberId === query.memberId,
-      );
+    if (memberId) {
+      items = items.filter((reservation) => reservation.memberId === memberId);
     }
 
     if (query.status) {
@@ -177,16 +208,20 @@ export class ReservationsService {
     return paginateFromQuery(items, query, 20);
   }
 
-  async listShipments(query: ListShipmentsDto): Promise<{
+  async listShipments(
+    query: ListShipmentsDto,
+    user?: RequestUser,
+  ): Promise<{
     items: ShipmentRecord[];
     total: number;
     page: number;
     pageSize: number;
   }> {
+    const memberId = scopedMemberFilter(user, query.memberId);
     let items = await this.reservationsRepository.findShipments();
 
-    if (query.memberId) {
-      items = items.filter((shipment) => shipment.memberId === query.memberId);
+    if (memberId) {
+      items = items.filter((shipment) => shipment.memberId === memberId);
     }
 
     if (query.status) {

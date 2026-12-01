@@ -1,7 +1,7 @@
 import unittest
 
 from app.conversation import ConversationStore
-from app.orchestrator import ModelTurn, ToolCall, run_chat
+from app.orchestrator import ModelTurn, ModelUnavailable, ToolCall, run_chat
 
 
 class FakeCatalog:
@@ -117,6 +117,7 @@ class OrchestratorTest(unittest.TestCase):
         self.assertNotIn("2099", reply["answer"])
         self.assertIn("Faro rojo", reply["answer"])
         self.assertEqual(reply["trace"]["grounding"], "ok")
+        self.assertNotIn("2099-01-01", reply["answer"])
 
     def test_own_loans_skip_the_model_and_other_members(self) -> None:
         model = ScriptedModel()
@@ -130,6 +131,8 @@ class OrchestratorTest(unittest.TestCase):
             "conv-own",
         )
         self.assertEqual(model.calls, 0)
+        self.assertEqual(own["trace"]["source"], "classifier")
+        self.assertNotEqual(own["trace"]["source"], "ollama")
         self.assertIn("Faro rojo", own["answer"])
         self.assertIn("6", own["answer"])
 
@@ -167,6 +170,38 @@ class OrchestratorTest(unittest.TestCase):
         )
         self.assertIn("14 dias", duration["answer"])
         self.assertNotIn("precio", duration["answer"])
+
+    def test_a_model_that_dies_mid_recommendation_is_not_presented_as_done(self) -> None:
+        class DyingModel(ScriptedModel):
+            def complete(self, messages: list[dict], tools: list[dict]) -> ModelTurn:
+                self.calls += 1
+                if self.calls == 1:
+                    return ModelTurn(
+                        content=None,
+                        tool_calls=[
+                            ToolCall(
+                                id="call-1",
+                                name="recommend_books",
+                                arguments={"genre": "TERROR"},
+                            )
+                        ],
+                    )
+                raise ModelUnavailable("Ollama se cayo")
+
+        reply = run_chat(
+            DyingModel(),
+            FakeCatalog(),  # type: ignore[arg-type]
+            ConversationStore(),
+            "quiero terror",
+            "es",
+            "Bearer test",
+            "conv-dead",
+        )
+        self.assertEqual(reply["trace"]["source"], "unavailable")
+        self.assertNotEqual(reply["trace"]["source"], "ollama")
+        self.assertIn("no está disponible", reply["answer"])
+        self.assertNotIn("Faro rojo", reply["answer"])
+        self.assertEqual(reply["citations"], [])
 
 
 if __name__ == "__main__":

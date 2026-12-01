@@ -73,8 +73,9 @@ def run_chat(
     conversation_id = conversation_id or str(uuid.uuid4())
     if is_private_question(message):
         answer = refusal(locale)
-        store.remember(conversation_id, message, answer)
-        return _reply(conversation_id, answer, [], [{"name": "refused", "ok": True}], None)
+        tools = [{"name": "refused", "ok": True}]
+        store.remember(conversation_id, message, answer, tools)
+        return _reply(conversation_id, answer, [], tools, None, "classifier")
 
     if is_rules_question(message):
         try:
@@ -82,8 +83,9 @@ def run_chat(
         except CatalogError:
             payload = {"member": False, "levels": []}
         answer = rules_text(payload, message, locale)
-        store.remember(conversation_id, message, answer)
-        return _reply(conversation_id, answer, [], [{"name": "rules", "ok": True}], None)
+        tools = [{"name": "rules", "ok": True}]
+        store.remember(conversation_id, message, answer, tools)
+        return _reply(conversation_id, answer, [], tools, None, "classifier")
 
     if is_own_account_question(message):
         try:
@@ -91,8 +93,9 @@ def run_chat(
         except CatalogError:
             payload = {"loans": []}
         answer = account_text(payload, locale)
-        store.remember(conversation_id, message, answer)
-        return _reply(conversation_id, answer, [], [{"name": "my_loans", "ok": True}], None)
+        tools = [{"name": "my_loans", "ok": True}]
+        store.remember(conversation_id, message, answer, tools)
+        return _reply(conversation_id, answer, [], tools, None, "classifier")
 
     quoted = price_title(message)
     if quoted:
@@ -101,8 +104,9 @@ def run_chat(
         except CatalogError:
             items = []
         answer = price_text(items, locale)
-        store.remember(conversation_id, message, answer)
-        return _reply(conversation_id, answer, [], [{"name": "quote_price", "ok": True}], None)
+        tools = [{"name": "quote_price", "ok": True}]
+        store.remember(conversation_id, message, answer, tools)
+        return _reply(conversation_id, answer, [], tools, None, "classifier")
 
     messages = [{"role": "system", "content": system_prompt(locale)}]
     messages.extend(store.history(conversation_id))
@@ -113,7 +117,19 @@ def run_chat(
     genre = None
 
     for _ in range(4):
-        turn = model.complete(messages, TOOLS)
+        try:
+            turn = model.complete(messages, TOOLS)
+        except ModelUnavailable:
+            answer = model_unavailable_text(locale)
+            store.remember(conversation_id, message, answer, tools_used)
+            return _reply(
+                conversation_id,
+                answer,
+                [],
+                tools_used,
+                genre,
+                "unavailable",
+            )
         if not turn.tool_calls:
             answer = (turn.content or "").strip() or (
                 "No he podido responder. Prueba a pedir un estilo, por ejemplo terror."
@@ -176,6 +192,12 @@ def prefer_catalog_text(answer: str, books: list[dict], locale: str) -> str:
     return catalog_text(books, locale)
 
 
+def model_unavailable_text(locale: str) -> str:
+    if locale == "en":
+        return "The model is not available. It did not finish the recommendation."
+    return "El modelo no está disponible. No ha cerrado la recomendación."
+
+
 def catalog_text(books: list[dict], locale: str) -> str:
     lines = []
     for book in books[:3]:
@@ -208,6 +230,7 @@ def _reply(
     books: list[dict],
     tools_used: list[dict],
     genre: str | None,
+    source: str = "ollama",
 ) -> dict:
     return {
         "conversationId": conversation_id,
@@ -216,8 +239,8 @@ def _reply(
         "tools": tools_used,
         "trace": {
             "promptVersion": PROMPT_VERSION,
-            "grounding": grounding(answer, books),
+            "grounding": grounding(answer, books) if source != "unavailable" else "unavailable",
             "genre": genre,
-            "source": "ollama",
+            "source": source,
         },
     }

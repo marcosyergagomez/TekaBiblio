@@ -21,15 +21,7 @@ export class PaymentsController {
     @Query() query: ListPaymentsDto,
     @Req() req: Request & { user?: RequestUser },
   ) {
-    const scopedQuery = {
-      ...query,
-    };
-
-    if (req.user?.role === UserRole.SOCIO && req.user.memberId) {
-      scopedQuery.memberId = req.user.memberId;
-    }
-
-    return this.paymentsService.listPayments(scopedQuery, req.user);
+    return this.paymentsService.listPayments(query, req.user);
   }
 
   @Roles(UserRole.ADMIN_GLOBAL, UserRole.ADMIN_SEDE, UserRole.BIBLIOTECARIO)

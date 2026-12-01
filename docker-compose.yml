@@ -19,6 +19,7 @@ services:
 
   pma:
     image: phpmyadmin:latest
+    profiles: ["tools"]
     restart: unless-stopped
     ports:
       - "${PMA_PORT:-8080}:80"
@@ -81,9 +82,18 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434/v1
       OLLAMA_MODEL: qwen2.5:3b
       TEKABIBLIO_API_URL: http://api:3000
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      DB_NAME: ${MYSQL_DATABASE:-tekabiblio}
     depends_on:
-      - api
-      - ollama
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+      ollama:
+        condition: service_started
 
   web:
     image: node:20-bookworm-slim

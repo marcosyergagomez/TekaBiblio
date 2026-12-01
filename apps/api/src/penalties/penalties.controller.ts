@@ -23,15 +23,7 @@ export class PenaltiesController {
     @Query() query: ListPenaltiesDto,
     @Req() req: Request & { user?: RequestUser },
   ) {
-    const scopedQuery = {
-      ...query,
-    };
-
-    if (req.user?.role === UserRole.SOCIO && req.user.memberId) {
-      scopedQuery.memberId = req.user.memberId;
-    }
-
-    return this.penaltiesService.listPenalties(scopedQuery, req.user);
+    return this.penaltiesService.listPenalties(query, req.user);
   }
 
   @Roles(UserRole.ADMIN_GLOBAL, UserRole.ADMIN_SEDE, UserRole.BIBLIOTECARIO)

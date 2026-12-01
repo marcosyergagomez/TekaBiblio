@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
   renderGenrePrompt,
+  renderModelUnavailable,
   renderRecommendations,
   AnswerLocale,
 } from './answer-renderer';
@@ -35,7 +36,7 @@ export class AssistantService {
       try {
         return await this.forward(assistantUrl, input, authorization);
       } catch {
-        // The local classifier still answers known phrases when Ollama is down.
+        return this.modelUnavailable(input);
       }
     }
 
@@ -97,6 +98,26 @@ export class AssistantService {
         grounding: 'ok',
         genre,
         source,
+      },
+    };
+  }
+
+  private modelUnavailable(input: {
+    message: string;
+    locale?: AnswerLocale;
+    conversationId?: string;
+  }): AssistantReply {
+    const locale = input.locale ?? 'es';
+    return {
+      conversationId: input.conversationId ?? randomUUID(),
+      answer: renderModelUnavailable(locale),
+      citations: [],
+      tools: [],
+      trace: {
+        promptVersion: PROMPT_VERSION,
+        grounding: 'unavailable',
+        genre: null,
+        source: 'unavailable',
       },
     };
   }

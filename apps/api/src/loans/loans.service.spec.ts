@@ -2,6 +2,7 @@ import {
   ConflictException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { UserRole } from '../auth/user-role.enum';
 import { MaterialsRepository } from '../materials/materials.repository';
 import { MaterialsService } from '../materials/materials.service';
 import { PenaltiesRepository } from '../penalties/penalties.repository';
@@ -56,6 +57,45 @@ describe('LoansService', () => {
 
     return materialsService.createCopy({ materialId: material.id, branchId });
   }
+
+  it('rejects a socio loan for another member without echoing ids', async () => {
+    const copy = await createCopyForType(MaterialType.LIBRO);
+
+    await expect(
+      service.createLoan(
+        createLoanPayload({ copyId: copy.id, memberId: 'member_other' }),
+        {
+          userId: 'u_member',
+          role: UserRole.SOCIO,
+          memberId: 'member_self',
+          branchId: 'branch_oeste',
+        },
+      ),
+    ).rejects.toThrow('Out-of-scope member access');
+  });
+
+  it('binds a socio loan to the token member id', async () => {
+    const copy = await createCopyForType(MaterialType.LIBRO);
+    const loan = await service.createLoan(
+      createLoanPayload({ copyId: copy.id, memberId: 'member_self' }),
+      {
+        userId: 'u_member',
+        role: UserRole.SOCIO,
+        memberId: 'member_self',
+        branchId: 'branch_oeste',
+      },
+    );
+
+    expect(loan.memberId).toBe('member_self');
+    await expect(
+      service.findOne(loan.id, {
+        userId: 'u_other',
+        role: UserRole.SOCIO,
+        memberId: 'member_other',
+        branchId: 'branch_este',
+      }),
+    ).rejects.toThrow('Out-of-scope member access');
+  });
 
   it('creates a loan applying level discount and shipment fee', async () => {
     const copy = await createCopyForType(MaterialType.LIBRO, 'branch_norte');

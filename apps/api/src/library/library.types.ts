@@ -51,6 +51,6 @@ export type AssistantReply = {
     promptVersion: string;
     grounding: string;
     genre: BookGenre | null;
-    source: 'classifier' | 'model' | 'none' | 'ollama';
+    source: 'classifier' | 'model' | 'none' | 'ollama' | 'unavailable';
   };
 };

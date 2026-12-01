@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import {
   createPool,
+  ExecuteValues,
   Pool,
   PoolConnection,
   ResultSetHeader,
@@ -61,7 +62,11 @@ export class SqlStoreService implements OnModuleDestroy {
     }
 
     const connection = await this.currentConnection();
-    const [result] = await connection.execute<ResultSetHeader>(sql, params);
+    // mysql2 3.26 types prepared values as ExecuteValues, not unknown.
+    const [result] = await connection.execute<ResultSetHeader>(
+      sql,
+      params as ExecuteValues[],
+    );
     return result;
   }
 

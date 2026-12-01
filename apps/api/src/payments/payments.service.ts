@@ -1,7 +1,12 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { RequestUser, UserRole } from '../auth/user-role.enum';
-import { branchScopeId, scopedMemberFilter } from '../common/access-scope';
+import {
+  actorBranchId,
+  branchScopeId,
+  resolveActorMemberId,
+  scopedMemberFilter,
+} from '../common/access-scope';
 import { paginateFromQuery } from '../common/pagination';
 import { LoansService } from '../loans/loans.service';
 import { roundMoney } from '../loans/loan-policies';
@@ -21,6 +26,8 @@ export class PaymentsService {
   ) {}
 
   async registerPayment(input: RegisterPaymentDto, actor?: RequestUser) {
+    const memberId = resolveActorMemberId(actor, input.memberId);
+
     if (input.amount <= 0) {
       throw new ConflictException('Payment amount must be greater than zero');
     }
@@ -31,7 +38,7 @@ export class PaymentsService {
 
     if (input.loanId) {
       const loan = await this.loansService.findOne(input.loanId);
-      if (loan.memberId !== input.memberId) {
+      if (loan.memberId !== memberId) {
         throw new ConflictException(
           'Loan member does not match payment member',
         );
@@ -42,7 +49,7 @@ export class PaymentsService {
       const penalty = await this.penaltiesService.getPenaltyOrThrow(
         input.penaltyId,
       );
-      if (penalty.memberId !== input.memberId) {
+      if (penalty.memberId !== memberId) {
         throw new ConflictException(
           'Penalty member does not match payment member',
         );
@@ -66,7 +73,7 @@ export class PaymentsService {
     let payment: PaymentRecord;
     try {
       payment = await this.paymentsRepository.create({
-        memberId: input.memberId,
+        memberId,
         loanId: input.loanId,
         penaltyId: input.penaltyId,
         amount: input.amount,
@@ -83,7 +90,7 @@ export class PaymentsService {
     if (actor) {
       await this.auditService.recordEvent({
         actorUserId: actor.userId,
-        branchId: actor.branchId,
+        branchId: actorBranchId(actor),
         action: 'PAYMENT_REGISTER',
         entityType: 'payment',
         entityId: payment.id,

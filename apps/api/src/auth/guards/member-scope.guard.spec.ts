@@ -1,6 +1,6 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { SqlStoreService } from '../../database/sql-store.service';
+import { MEMBER_SCOPE_DENIED } from '../../common/access-scope';
 import { RequestUser, UserRole } from '../user-role.enum';
 import { MemberScopeGuard } from './member-scope.guard';
 
@@ -8,13 +8,14 @@ type RequestShape = {
   method: string;
   path: string;
   body?: Record<string, unknown>;
+  query?: Record<string, unknown>;
   user?: RequestUser;
 };
 
 function createContext(request: RequestShape): ExecutionContext {
   return {
     switchToHttp: () => ({
-      getRequest: () => ({ body: {}, ...request }),
+      getRequest: () => ({ body: {}, query: {}, ...request }),
     }),
     getHandler: () => ({}),
     getClass: () => ({}),
@@ -24,39 +25,30 @@ function createContext(request: RequestShape): ExecutionContext {
 describe('MemberScopeGuard', () => {
   let guard: MemberScopeGuard;
   let reflector: { getAllAndOverride: jest.Mock };
-  let sqlStore: { isEnabled: jest.Mock; query: jest.Mock };
 
   beforeEach(() => {
     reflector = {
       getAllAndOverride: jest.fn().mockReturnValue(false),
     };
 
-    sqlStore = {
-      isEnabled: jest.fn().mockReturnValue(true),
-      query: jest.fn(),
-    };
-
-    guard = new MemberScopeGuard(
-      reflector as unknown as Reflector,
-      sqlStore as unknown as SqlStoreService,
-    );
+    guard = new MemberScopeGuard(reflector as unknown as Reflector);
   });
 
-  it('allows non-socio users without member scope checks', async () => {
+  it('allows non-socio users without member scope checks', () => {
     const context = createContext({
-      method: 'GET',
-      path: '/loans/loan_1',
+      method: 'POST',
+      path: '/payments',
+      body: { memberId: 'member_2' },
       user: {
         userId: 'u_admin',
         role: UserRole.ADMIN_GLOBAL,
       },
     });
 
-    await expect(guard.canActivate(context)).resolves.toBe(true);
-    expect(sqlStore.query).not.toHaveBeenCalled();
+    expect(guard.canActivate(context)).toBe(true);
   });
 
-  it('requires x-member-id for socio role', async () => {
+  it('requires a member id on the socio token', () => {
     const context = createContext({
       method: 'POST',
       path: '/reservations',
@@ -67,12 +59,26 @@ describe('MemberScopeGuard', () => {
       },
     });
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      ForbiddenException,
-    );
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
   });
 
-  it('denies socio reservation creation for another member', async () => {
+  it('denies a socio memberId on any path, not only a hard-coded route list', () => {
+    const context = createContext({
+      method: 'POST',
+      path: '/payments',
+      body: { memberId: 'member_2' },
+      user: {
+        userId: 'u_member',
+        role: UserRole.SOCIO,
+        memberId: 'member_1',
+        branchId: 'branch_sur',
+      },
+    });
+
+    expect(() => guard.canActivate(context)).toThrow(MEMBER_SCOPE_DENIED);
+  });
+
+  it('does not reveal either member id when access is denied', () => {
     const context = createContext({
       method: 'POST',
       path: '/reservations',
@@ -84,12 +90,32 @@ describe('MemberScopeGuard', () => {
       },
     });
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      ForbiddenException,
-    );
+    expect(() => guard.canActivate(context)).toThrow(MEMBER_SCOPE_DENIED);
+    try {
+      guard.canActivate(context);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      expect(message).not.toContain('member_1');
+      expect(message).not.toContain('member_2');
+    }
   });
 
-  it('allows socio reservation creation for own member', async () => {
+  it('denies a different memberId in the query', () => {
+    const context = createContext({
+      method: 'GET',
+      path: '/loans',
+      query: { memberId: 'member_2' },
+      user: {
+        userId: 'u_member',
+        role: UserRole.SOCIO,
+        memberId: 'member_1',
+      },
+    });
+
+    expect(() => guard.canActivate(context)).toThrow(MEMBER_SCOPE_DENIED);
+  });
+
+  it('allows a socio to name their own member id', () => {
     const context = createContext({
       method: 'POST',
       path: '/reservations',
@@ -101,40 +127,6 @@ describe('MemberScopeGuard', () => {
       },
     });
 
-    await expect(guard.canActivate(context)).resolves.toBe(true);
-  });
-
-  it('denies socio loan access when loan belongs to another member', async () => {
-    sqlStore.query.mockResolvedValue([{ memberId: 'member_2' }]);
-
-    const context = createContext({
-      method: 'GET',
-      path: '/loans/loan_1',
-      user: {
-        userId: 'u_member',
-        role: UserRole.SOCIO,
-        memberId: 'member_1',
-      },
-    });
-
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      ForbiddenException,
-    );
-  });
-
-  it('allows socio loan access when loan belongs to same member', async () => {
-    sqlStore.query.mockResolvedValue([{ memberId: 'member_1' }]);
-
-    const context = createContext({
-      method: 'GET',
-      path: '/loans/loan_1',
-      user: {
-        userId: 'u_member',
-        role: UserRole.SOCIO,
-        memberId: 'member_1',
-      },
-    });
-
-    await expect(guard.canActivate(context)).resolves.toBe(true);
+    expect(guard.canActivate(context)).toBe(true);
   });
 });

@@ -99,6 +99,32 @@ describe('AssistantService', () => {
     expect(reply.answer).not.toContain('Casa oscura');
   });
 
+  it('says the model is unavailable when the Python assistant does not respond', async () => {
+    const { service } = build();
+    const previous = process.env.ASSISTANT_URL;
+    process.env.ASSISTANT_URL = 'http://127.0.0.1:9';
+
+    try {
+      const reply = await service.chat(
+        { message: 'recomiendame algo de miedo' },
+        'Bearer socio',
+      );
+
+      expect(reply.answer).toContain('El modelo no está disponible');
+      expect(reply.answer).not.toContain('Faro rojo');
+      expect(reply.citations).toEqual([]);
+      expect(reply.trace.source).toBe('unavailable');
+      expect(reply.trace.source).not.toBe('classifier');
+      expect(reply.trace.source).not.toBe('ollama');
+    } finally {
+      if (previous === undefined) {
+        delete process.env.ASSISTANT_URL;
+      } else {
+        process.env.ASSISTANT_URL = previous;
+      }
+    }
+  });
+
   it('uses the model only when the local classifier does not recognize a genre', async () => {
     const { service, model } = build();
     model.pickGenre.mockResolvedValue(BookGenre.ROMANTICO);

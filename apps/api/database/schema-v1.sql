@@ -243,3 +243,20 @@ CREATE INDEX idx_penalties_member_status ON penalties (member_id, status);
 CREATE INDEX idx_payments_member ON payments (member_id);
 CREATE INDEX idx_reservations_member ON reservations (member_id);
 CREATE INDEX idx_copies_material_branch_status ON copies (material_id, branch_id, status);
+
+CREATE TABLE assistant_conversations (
+  id VARCHAR(64) PRIMARY KEY,
+  updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE assistant_turns (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  conversation_id VARCHAR(64) NOT NULL,
+  position INT NOT NULL,
+  role VARCHAR(16) NOT NULL,
+  body TEXT NOT NULL,
+  tools JSON NULL,
+  CONSTRAINT fk_assistant_turns_conversation
+    FOREIGN KEY (conversation_id) REFERENCES assistant_conversations (id),
+  INDEX idx_assistant_turns_order (conversation_id, position)
+);

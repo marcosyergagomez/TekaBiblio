@@ -78,6 +78,12 @@ export function renderRecommendations(
     .join('\n\n');
 }
 
+export function renderModelUnavailable(locale: AnswerLocale): string {
+  return locale === 'es'
+    ? 'El modelo no está disponible.'
+    : 'The model is not available.';
+}
+
 export function renderGenrePrompt(locale: AnswerLocale): string {
   const labels = Object.values(GENRE_LABEL).join(', ');
   return locale === 'es'

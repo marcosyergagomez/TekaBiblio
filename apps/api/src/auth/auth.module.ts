@@ -19,15 +19,15 @@ import { RolesGuard } from './guards/roles.guard';
     },
     {
       provide: APP_GUARD,
+      useClass: MemberScopeGuard,
+    },
+    {
+      provide: APP_GUARD,
       useClass: RolesGuard,
     },
     {
       provide: APP_GUARD,
       useClass: BranchScopeGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: MemberScopeGuard,
     },
   ],
   exports: [AuthService],

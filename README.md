@@ -12,8 +12,9 @@ Estado actual:
 ```
 TekaBiblio/
 ├─ apps/
-│  ├─ api/    # NestJS + MySQL
-│  └─ web/    # React + Vite
+│  ├─ api/        # NestJS + MySQL
+│  ├─ assistant/  # FastAPI + Ollama
+│  └─ web/        # React + Vite
 ├─ docs/
 ├─ docker-compose.yml
 ├─ package.json
@@ -25,7 +26,7 @@ TekaBiblio/
 - Backend: NestJS 11, TypeScript, mysql2
 - Frontend: React 18, Vite 5, react-router-dom 7, i18next con JSON
 - Base de datos: MySQL 8 (scripts SQL en `apps/api/database`)
-- Infra local: Docker Compose (db, pma, api, web)
+- Infra local: Docker Compose (db, api, web, assistant). phpMyAdmin queda en el profile `tools`
 - Calidad: ESLint, TypeScript, Jest (API), Vitest (web)
 
 La API usa MySQL como unica fuente de datos en runtime. El doble en memoria solo existe para tests unitarios y para DB_DISABLE=1, que el arranque de produccion rechaza. Redis ya no forma parte del entorno local.
@@ -57,7 +58,8 @@ copy apps\api\.env.example apps\api\.env
 3. Levantar servicios de datos:
 
 ```bash
-docker compose up -d db pma
+docker compose up -d db
+docker compose --profile tools up -d pma
 ```
 
 4. Ejecutar API y web:
@@ -72,7 +74,7 @@ Servicios por defecto:
 - Web: http://localhost:5173
 - Asistente Python: http://localhost:8000 (si esta levantado con Docker)
 - Ollama: http://localhost:11434
-- phpMyAdmin: http://localhost:8080
+- phpMyAdmin: http://localhost:8080 (solo con `docker compose --profile tools up -d pma`)
 - Swagger: http://localhost:3000/api/v1 (solo si `ENABLE_SWAGGER=1` o `NODE_ENV!=production`)
 
 ## Asistente local
