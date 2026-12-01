@@ -91,6 +91,18 @@
     "reserveFailed": "No se pudo reservar.",
     "genre": "Estilo",
     "genreAll": "Todos los estilos",
+    "rating": "Puntuacion",
+    "ratingAll": "Cualquier puntuacion",
+    "ratingMin": "{{score}}+ estrellas",
+    "ratingHint": "Media de resenas de socios",
+    "ratingCount": "{{count}} resenas",
+    "ratingNone": "Sin resenas",
+    "views": {
+      "label": "Tipo de vista",
+      "grid": "Cuadricula",
+      "compact": "Compacta",
+      "list": "Lista"
+    },
     "review": "Resenar",
     "reviewSave": "Publicar resena",
     "reviewSaved": "Resena publicada. El asistente la tendra en cuenta.",

@@ -31,6 +31,8 @@ type MaterialRow = RowDataPacket & {
   basePrice: number;
   totalCopies?: number;
   availableCopies?: number;
+  ratingAvg?: number | string | null;
+  ratingCount?: number | string | null;
 };
 
 type CopyRow = RowDataPacket & {
@@ -384,7 +386,18 @@ export class MaterialsRepository {
       items = items.filter((item) => availableMaterialIds.has(item.id));
     }
 
-    items = items.map((item) => this.withCopyCounts(item, copies));
+    items = items.map((item) => ({
+      ...this.withCopyCounts(item, copies),
+      ratingAvg: null,
+      ratingCount: 0,
+    }));
+
+    if (query.minRating) {
+      items = items.filter(
+        (item) => (item.ratingAvg ?? 0) >= Number(query.minRating),
+      );
+    }
+
     return paginateFromQuery(items, query, 20);
   }
 
@@ -509,6 +522,12 @@ export class MaterialsRepository {
         "EXISTS (SELECT 1 FROM copies c WHERE c.material_id = materials.id AND c.status = 'AVAILABLE')",
       );
     }
+    if (query.minRating) {
+      where.raw(
+        `(SELECT AVG(r.rating) FROM material_reviews r WHERE r.material_id = materials.id) >= ?`,
+        query.minRating,
+      );
+    }
 
     const countRows = await this.sqlStore!.query<
       RowDataPacket & { total: number }
@@ -517,7 +536,9 @@ export class MaterialsRepository {
       `SELECT id, title, genre, material_type AS materialType, release_date AS releaseDate,
               home_branch_id AS homeBranchId, base_price AS basePrice,
               (SELECT COUNT(*) FROM copies c WHERE c.material_id = materials.id) AS totalCopies,
-              (SELECT COUNT(*) FROM copies c WHERE c.material_id = materials.id AND c.status = 'AVAILABLE') AS availableCopies
+              (SELECT COUNT(*) FROM copies c WHERE c.material_id = materials.id AND c.status = 'AVAILABLE') AS availableCopies,
+              (SELECT AVG(r.rating) FROM material_reviews r WHERE r.material_id = materials.id) AS ratingAvg,
+              (SELECT COUNT(*) FROM material_reviews r WHERE r.material_id = materials.id) AS ratingCount
        FROM materials
        ${where.sql()}
        ORDER BY title ASC
@@ -579,6 +600,15 @@ export class MaterialsRepository {
   }
 
   private mapMaterialRow(row: MaterialRow): MaterialRecord {
+    const ratingCount =
+      row.ratingCount === undefined || row.ratingCount === null
+        ? 0
+        : Number(row.ratingCount);
+    const ratingAvg =
+      row.ratingAvg === undefined || row.ratingAvg === null
+        ? null
+        : Number(row.ratingAvg);
+
     return {
       id: row.id,
       title: row.title,
@@ -593,6 +623,8 @@ export class MaterialsRepository {
         row.availableCopies === undefined
           ? undefined
           : Number(row.availableCopies),
+      ratingAvg,
+      ratingCount,
     };
   }
 

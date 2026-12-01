@@ -24,6 +24,14 @@ export class ListMaterialsDto {
   @Transform(({ value }) => value === 'true' || value === true)
   availableOnly?: boolean;
 
+  /** Minimum average review score (1-5). Used by GET /materials?minRating=. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  minRating?: number;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()

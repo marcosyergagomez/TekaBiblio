@@ -19,6 +19,8 @@ export type MaterialRecord = {
   basePrice: number;
   totalCopies?: number;
   availableCopies?: number;
+  ratingAvg?: number | null;
+  ratingCount?: number;
 };
 
 export type CopyRecord = {

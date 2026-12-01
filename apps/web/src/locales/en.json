@@ -91,6 +91,18 @@
     "reserveFailed": "The reservation could not be created.",
     "genre": "Genre",
     "genreAll": "All genres",
+    "rating": "Rating",
+    "ratingAll": "Any rating",
+    "ratingMin": "{{score}}+ stars",
+    "ratingHint": "Average member review score",
+    "ratingCount": "{{count}} reviews",
+    "ratingNone": "No reviews",
+    "views": {
+      "label": "View mode",
+      "grid": "Grid",
+      "compact": "Compact",
+      "list": "List"
+    },
     "review": "Review",
     "reviewSave": "Publish review",
     "reviewSaved": "Review published. The assistant will use it.",

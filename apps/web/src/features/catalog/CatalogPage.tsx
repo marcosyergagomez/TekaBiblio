@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
 import { Pager } from '../../components/Pager';
@@ -25,12 +25,35 @@ const GENRES = [
   'NO_FICCION',
 ] as const;
 
+const VIEW_MODES = ['grid', 'compact', 'list'] as const;
+type CatalogView = (typeof VIEW_MODES)[number];
+const VIEW_STORAGE_KEY = 'tekabiblio.catalog.view';
+
+function isCatalogView(value: string | null): value is CatalogView {
+  return value === 'grid' || value === 'compact' || value === 'list';
+}
+
+function formatRating(avg: number | null | undefined): string {
+  if (avg === null || avg === undefined || Number.isNaN(Number(avg))) {
+    return '—';
+  }
+  return Number(avg).toFixed(1);
+}
+
 export function CatalogPage() {
   const { t } = useTranslation();
   const { session } = useAuth();
   const [draft, setDraft] = useState('');
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('');
+  const [minRating, setMinRating] = useState('');
+  const [view, setView] = useState<CatalogView>(() => {
+    if (typeof window === 'undefined') {
+      return 'grid';
+    }
+    const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
+    return isCatalogView(stored) ? stored : 'grid';
+  });
   const [page, setPage] = useState(1);
   const [reviewFor, setReviewFor] = useState<string | null>(null);
   const [rating, setRating] = useState('5');
@@ -39,14 +62,24 @@ export function CatalogPage() {
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [reservingId, setReservingId] = useState<string | null>(null);
 
+  useEffect(() => {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+  }, [view]);
+
   const materialsQuery = useQuery(
     (signal) =>
       getPage<Material>(
         '/materials',
-        { q: query || undefined, genre: genre || undefined, page, pageSize: PAGE_SIZE },
+        {
+          q: query || undefined,
+          genre: genre || undefined,
+          minRating: minRating ? Number(minRating) : undefined,
+          page,
+          pageSize: PAGE_SIZE,
+        },
         signal,
       ),
-    [query, genre, page],
+    [query, genre, minRating, page],
   );
 
   const status = materialsQuery.status;
@@ -94,6 +127,7 @@ export function CatalogPage() {
       setNotice({ tone: 'success', text: t('catalog.reviewSaved') });
       setReviewFor(null);
       setReviewBody('');
+      materialsQuery.reload();
     } catch (error) {
       setNotice({
         tone: 'error',
@@ -117,15 +151,59 @@ export function CatalogPage() {
 
   return (
     <section data-testid="catalog-page">
-      <header className="page-header">
+      <header className="page-header catalog-header">
         <div>
           <h2>{t('catalog.title')}</h2>
           <p>{t('catalog.subtitle')}</p>
         </div>
+        <div className="view-switcher" role="group" aria-label={t('catalog.views.label')}>
+          {VIEW_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={`view-switcher-btn${view === mode ? ' active' : ''}`}
+              aria-pressed={view === mode}
+              data-testid={`catalog-view-${mode}`}
+              onClick={() => setView(mode)}
+            >
+              <span className="view-switcher-icon" aria-hidden="true">
+                {mode === 'grid' ? (
+                  <svg viewBox="0 0 24 24" width="16" height="16">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                ) : null}
+                {mode === 'compact' ? (
+                  <svg viewBox="0 0 24 24" width="16" height="16">
+                    <rect x="3" y="3" width="5" height="5" rx="1" />
+                    <rect x="10" y="3" width="5" height="5" rx="1" />
+                    <rect x="17" y="3" width="4" height="5" rx="1" />
+                    <rect x="3" y="10" width="5" height="5" rx="1" />
+                    <rect x="10" y="10" width="5" height="5" rx="1" />
+                    <rect x="17" y="10" width="4" height="5" rx="1" />
+                    <rect x="3" y="17" width="5" height="4" rx="1" />
+                    <rect x="10" y="17" width="5" height="4" rx="1" />
+                    <rect x="17" y="17" width="4" height="4" rx="1" />
+                  </svg>
+                ) : null}
+                {mode === 'list' ? (
+                  <svg viewBox="0 0 24 24" width="16" height="16">
+                    <rect x="3" y="5" width="18" height="3" rx="1" />
+                    <rect x="3" y="11" width="18" height="3" rx="1" />
+                    <rect x="3" y="17" width="18" height="3" rx="1" />
+                  </svg>
+                ) : null}
+              </span>
+              {t(`catalog.views.${mode}`)}
+            </button>
+          ))}
+        </div>
       </header>
 
       <div className="card catalog-toolbar">
-        <form className="inline-form" onSubmit={submit}>
+        <form className="inline-form catalog-filters" onSubmit={submit}>
           <label>
             {t('catalog.searchPlaceholder')}
             <input
@@ -149,6 +227,24 @@ export function CatalogPage() {
               {GENRES.map((value) => (
                 <option key={value} value={value}>
                   {genreLabel(t, value)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('catalog.rating')}
+            <select
+              value={minRating}
+              data-testid="catalog-min-rating"
+              onChange={(event) => {
+                setPage(1);
+                setMinRating(event.target.value);
+              }}
+            >
+              <option value="">{t('catalog.ratingAll')}</option>
+              {['5', '4', '3', '2', '1'].map((value) => (
+                <option key={value} value={value}>
+                  {t('catalog.ratingMin', { score: value })}
                 </option>
               ))}
             </select>
@@ -178,10 +274,11 @@ export function CatalogPage() {
         isEmpty={materials.length === 0}
         empty={t('catalog.empty')}
       >
-        <div className="material-grid">
+        <div className="material-grid" data-view={view} data-testid="catalog-results">
           {materials.map((material, index) => {
             const available = material.availableCopies ?? 0;
             const total = material.totalCopies ?? 0;
+            const reviewCount = material.ratingCount ?? 0;
             return (
               <article
                 key={material.id}
@@ -194,7 +291,17 @@ export function CatalogPage() {
                   data-genre={material.genre ?? undefined}
                 />
                 <div className="material-card-body">
-                  <h3 data-testid={`material-title-${material.id}`}>{material.title}</h3>
+                  <div className="material-card-heading">
+                    <h3 data-testid={`material-title-${material.id}`}>{material.title}</h3>
+                    <span className="material-rating" title={t('catalog.ratingHint')}>
+                      <strong>{formatRating(material.ratingAvg)}</strong>
+                      <span>
+                        {reviewCount > 0
+                          ? t('catalog.ratingCount', { count: reviewCount })
+                          : t('catalog.ratingNone')}
+                      </span>
+                    </span>
+                  </div>
                   <div className="material-card-meta">
                     <span className="status-pill">{materialTypeLabel(t, material.materialType)}</span>
                     <span className="status-pill">
