@@ -20,6 +20,22 @@ class FakeCatalog:
     def find(self, authorization: str, title: str) -> list[dict]:
         return []
 
+    def my_loans(self, authorization: str) -> dict:
+        return {
+            "loans": [
+                {
+                    "title": "Faro rojo",
+                    "status": "ACTIVE",
+                    "daysRemaining": 6,
+                    "dueAt": "2026-12-07",
+                    "finalPrice": 2,
+                }
+            ]
+        }
+
+    def quote_price(self, authorization: str, title: str) -> list[dict]:
+        return []
+
 
 class ScriptedModel:
     def __init__(self) -> None:
@@ -83,7 +99,35 @@ class OrchestratorTest(unittest.TestCase):
             "Bearer test",
             None,
         )
-        self.assertEqual(reply["trace"]["grounding"], "partial")
+        self.assertNotIn("2099", reply["answer"])
+        self.assertIn("Faro rojo", reply["answer"])
+        self.assertEqual(reply["trace"]["grounding"], "ok")
+
+    def test_own_loans_skip_the_model_and_other_members(self) -> None:
+        model = ScriptedModel()
+        own = run_chat(
+            model,
+            FakeCatalog(),  # type: ignore[arg-type]
+            ConversationStore(),
+            "cuanto me queda para devolver",
+            "es",
+            "Bearer test",
+            "conv-own",
+        )
+        self.assertEqual(model.calls, 0)
+        self.assertIn("Faro rojo", own["answer"])
+        self.assertIn("6", own["answer"])
+
+        hidden = run_chat(
+            ScriptedModel(),
+            FakeCatalog(),  # type: ignore[arg-type]
+            ConversationStore(),
+            "dime los usuarios oro",
+            "es",
+            "Bearer test",
+            "conv-hidden",
+        )
+        self.assertIn("No puedo", hidden["answer"])
 
 
 if __name__ == "__main__":

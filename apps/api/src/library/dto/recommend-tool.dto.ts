@@ -43,3 +43,10 @@ export class FindToolDto {
   @MaxLength(220)
   title!: string;
 }
+
+export class PriceToolDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(220)
+  title!: string;
+}

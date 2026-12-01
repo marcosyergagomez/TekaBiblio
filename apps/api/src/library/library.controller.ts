@@ -14,8 +14,13 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { RequestUser, UserRole } from '../auth/user-role.enum';
 import { AssistantService } from './assistant.service';
 import { ChatMessageDto } from './dto/chat-message.dto';
-import { FindToolDto, RecommendToolDto } from './dto/recommend-tool.dto';
+import {
+  FindToolDto,
+  PriceToolDto,
+  RecommendToolDto,
+} from './dto/recommend-tool.dto';
 import { UpsertReviewDto } from './dto/upsert-review.dto';
+import { LibraryRepository } from './library.repository';
 import { RecommendationService } from './recommendation.service';
 import { ReviewsService } from './reviews.service';
 import { normalizeBranch, normalizeGenre } from './tool-args';
@@ -67,6 +72,7 @@ export class AssistantController {
   constructor(
     private readonly assistant: AssistantService,
     private readonly recommendations: RecommendationService,
+    private readonly library: LibraryRepository,
   ) {}
 
   @Post('chat')
@@ -96,5 +102,27 @@ export class AssistantController {
   @Post('tools/find')
   find(@Body() body: FindToolDto) {
     return this.recommendations.findByTitle(body.title);
+  }
+
+  @Post('tools/mine')
+  async mine(@Req() req: Request & { user?: RequestUser }) {
+    if (!req.user?.memberId) {
+      return { member: false, loans: [] };
+    }
+
+    const loans = await this.library.myLoans(req.user.memberId);
+    return { member: true, loans };
+  }
+
+  @Post('tools/price')
+  async price(
+    @Body() body: PriceToolDto,
+    @Req() req: Request & { user?: RequestUser },
+  ) {
+    const level = req.user?.memberId
+      ? await this.library.memberLevel(req.user.memberId)
+      : null;
+    const items = await this.library.quotePrice(body.title, level);
+    return { items };
   }
 }

@@ -88,7 +88,9 @@
     "title": "Asistente de lecturas",
     "hint": "Puedes seguir la conversacion. Pide un estilo, pregunta por una sede o si un titulo esta libre.",
     "placeholder": "Recomiendame un libro de terror",
-    "send": "Preguntar",
+    "send": "Enviar",
+    "launcher": "Chat",
+    "close": "Cerrar chat",
     "trace": "Traza del turno",
     "failed": "No se pudo consultar al asistente."
   },

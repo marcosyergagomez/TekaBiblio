@@ -11,7 +11,13 @@ import {
   SqlStoreService,
 } from '../database/sql-store.service';
 import { escapeLike } from '../common/where-builder';
+import {
+  LEVEL_PRICE_ADJUSTMENT,
+  MembershipLevel,
+  roundMoney,
+} from '../loans/loan-policies';
 import { BookGenre } from './book-genre';
+import { loanClock } from './loan-clock';
 import { LibraryBook, LibraryCopy, LibraryReview } from './library.types';
 
 type BookRow = RowDataPacket & LibraryBook;
@@ -33,6 +39,41 @@ type ReviewRow = RowDataPacket & {
 };
 type AvgRow = RowDataPacket & { globalAverage: number | null };
 type CountRow = RowDataPacket & { total: number };
+type OwnLoanRow = {
+  loanId: string;
+  title: string;
+  status: string;
+  branchName: string;
+  dueAt: Date | string | null;
+  finalPrice: number;
+  lateFee: number;
+};
+type OwnLoanSqlRow = RowDataPacket & OwnLoanRow;
+type PriceRow = RowDataPacket & {
+  title: string;
+  materialType: string;
+  basePrice: number;
+};
+
+export type OwnLoan = {
+  loanId: string;
+  title: string;
+  status: string;
+  branchName: string;
+  dueAt: string | null;
+  daysRemaining: number;
+  overdueDays: number;
+  finalPrice: number;
+  lateFee: number;
+};
+
+export type PriceQuote = {
+  title: string;
+  materialType: string;
+  basePrice: number;
+  finalPrice: number;
+  membershipLevel: MembershipLevel | null;
+};
 
 export type ReviewPool = {
   books: LibraryBook[];
@@ -72,6 +113,7 @@ export class LibraryRepository {
   private readonly copies: LibraryCopy[] = [];
   private readonly reviews: LibraryReview[] = [];
   private readonly borrowed = new Set<string>();
+  private readonly ownLoans: Array<{ memberId: string; row: OwnLoanRow }> = [];
 
   constructor(@Optional() private readonly sqlStore?: SqlStoreService) {
     assertMemoryStoreIsTestOnly(this.sqlStore, 'LibraryRepository');
@@ -90,6 +132,11 @@ export class LibraryRepository {
   addReview(review: LibraryReview): void {
     this.assertMemory();
     this.reviews.push(review);
+  }
+
+  addOwnLoan(memberId: string, row: OwnLoanRow): void {
+    this.assertMemory();
+    this.ownLoans.push({ memberId, row });
   }
 
   recordBorrow(memberId: string, materialId: string): void {
@@ -227,6 +274,69 @@ export class LibraryRepository {
     return result.affectedRows > 0;
   }
 
+  async myLoans(memberId: string, now = new Date()): Promise<OwnLoan[]> {
+    const rows = this.isSqlEnabled()
+      ? await this.sqlStore!.query<OwnLoanSqlRow>(
+          `SELECT l.id AS loanId, m.title AS title, l.status AS status,
+                  b.name AS branchName, l.due_at AS dueAt,
+                  l.final_price AS finalPrice, l.late_fee_amount AS lateFee
+           FROM loans l
+           INNER JOIN copies c ON c.id = l.copy_id
+           INNER JOIN materials m ON m.id = c.material_id
+           INNER JOIN branches b ON b.id = c.branch_id
+           WHERE l.member_id = ?
+           ORDER BY l.status = 'ACTIVE' DESC, l.due_at ASC`,
+          [memberId],
+        )
+      : this.ownLoans
+          .filter((item) => item.memberId === memberId)
+          .map((item) => item.row);
+
+    return rows.map((row) => this.mapOwnLoan(row, now));
+  }
+
+  async quotePrice(
+    title: string,
+    level: MembershipLevel | null,
+  ): Promise<PriceQuote[]> {
+    const needle = `%${escapeLike(title.trim())}%`;
+    const rows = this.isSqlEnabled()
+      ? await this.sqlStore!.query<PriceRow>(
+          `SELECT title, material_type AS materialType, base_price AS basePrice
+           FROM materials
+           WHERE title LIKE ? ESCAPE '\\\\'
+           ORDER BY title ASC
+           LIMIT 5`,
+          [needle],
+        )
+      : [];
+
+    return rows.map((row) => {
+      const basePrice = Number(row.basePrice);
+      const adjustment = level ? LEVEL_PRICE_ADJUSTMENT[level] : 0;
+      return {
+        title: row.title,
+        materialType: row.materialType,
+        basePrice,
+        finalPrice: roundMoney(basePrice * (1 + adjustment)),
+        membershipLevel: level,
+      };
+    });
+  }
+
+  async memberLevel(memberId: string): Promise<MembershipLevel | null> {
+    if (!this.isSqlEnabled()) {
+      return null;
+    }
+
+    const rows = await this.sqlStore!.query<
+      RowDataPacket & { level: MembershipLevel }
+    >(`SELECT membership_level AS level FROM members WHERE id = ? LIMIT 1`, [
+      memberId,
+    ]);
+    return rows[0]?.level ?? null;
+  }
+
   async poolForGenre(genre: BookGenre): Promise<ReviewPool> {
     if (!this.isSqlEnabled()) {
       const books = [...this.books.values()].filter(
@@ -336,6 +446,29 @@ export class LibraryRepository {
       })),
       reviews: reviews.map((review) => this.mapReview(review)),
       globalAverage: Number(averages[0]?.globalAverage ?? 0),
+    };
+  }
+
+  private mapOwnLoan(row: OwnLoanRow, now: Date): OwnLoan {
+    const due = !row.dueAt
+      ? null
+      : row.dueAt instanceof Date
+        ? row.dueAt
+        : new Date(row.dueAt);
+    const clock = due
+      ? loanClock(due, now)
+      : { daysRemaining: 0, overdueDays: 0 };
+    const active = row.status === 'ACTIVE';
+    return {
+      loanId: row.loanId,
+      title: row.title,
+      status: row.status,
+      branchName: row.branchName,
+      dueAt: due ? asDate(due) : null,
+      daysRemaining: active ? clock.daysRemaining : 0,
+      overdueDays: active ? clock.overdueDays : 0,
+      finalPrice: Number(row.finalPrice),
+      lateFee: Number(row.lateFee),
     };
   }
 

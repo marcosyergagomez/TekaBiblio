@@ -3,6 +3,8 @@ services:
   db:
     image: mysql:8.0
     restart: unless-stopped
+    ports:
+      - "${DB_PORT:-3306}:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-tekabiblio}
@@ -41,7 +43,10 @@ services:
       DB_USER: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
       DB_NAME: ${MYSQL_DATABASE:-tekabiblio}
-      ASSISTANT_URL: http://assistant:8000
+      JWT_SECRET: ${JWT_SECRET:-local-dev-jwt-secret-at-least-32-chars}
+      ASSISTANT_URL: ${ASSISTANT_URL:-http://host.docker.internal:8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./apps/api:/app
       - api_node_modules:/app/node_modules

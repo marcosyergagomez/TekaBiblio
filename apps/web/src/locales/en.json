@@ -88,7 +88,9 @@
     "title": "Reading assistant",
     "hint": "You can keep talking. Ask for a genre, a branch, or whether a title is free.",
     "placeholder": "Recommend a horror book",
-    "send": "Ask",
+    "send": "Send",
+    "launcher": "Chat",
+    "close": "Close chat",
     "trace": "Turn trace",
     "failed": "The assistant could not answer."
   },

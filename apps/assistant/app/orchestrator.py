@@ -6,6 +6,14 @@ from app.catalog import CatalogError, TekaBiblioClient, run_tool, tool_message
 from app.config import PROMPT_VERSION
 from app.conversation import ConversationStore
 from app.grounding import citations, grounding
+from app.intents import (
+    account_text,
+    is_own_account_question,
+    is_private_question,
+    price_text,
+    price_title,
+    refusal,
+)
 from app.prompt import TOOLS, system_prompt
 
 
@@ -61,6 +69,30 @@ def run_chat(
     conversation_id: str | None,
 ) -> dict:
     conversation_id = conversation_id or str(uuid.uuid4())
+    if is_private_question(message):
+        answer = refusal(locale)
+        store.remember(conversation_id, message, answer)
+        return _reply(conversation_id, answer, [], [{"name": "refused", "ok": True}], None)
+
+    if is_own_account_question(message):
+        try:
+            payload = catalog.my_loans(authorization)
+        except CatalogError:
+            payload = {"loans": []}
+        answer = account_text(payload, locale)
+        store.remember(conversation_id, message, answer)
+        return _reply(conversation_id, answer, [], [{"name": "my_loans", "ok": True}], None)
+
+    quoted = price_title(message)
+    if quoted:
+        try:
+            items = catalog.quote_price(authorization, quoted)
+        except CatalogError:
+            items = []
+        answer = price_text(items, locale)
+        store.remember(conversation_id, message, answer)
+        return _reply(conversation_id, answer, [], [{"name": "quote_price", "ok": True}], None)
+
     messages = [{"role": "system", "content": system_prompt(locale)}]
     messages.extend(store.history(conversation_id))
     messages.append({"role": "user", "content": message})
@@ -75,6 +107,15 @@ def run_chat(
             answer = (turn.content or "").strip() or (
                 "No he podido responder. Prueba a pedir un estilo, por ejemplo terror."
             )
+            answer = prefer_catalog_text(answer, books, locale)
+            if books and _titles_missing(answer, books):
+                answer = catalog_text(books, locale)
+            elif _catalog_tool_ran(tools_used) and not books:
+                answer = (
+                    "No he encontrado ese titulo en TekaBiblio."
+                    if locale != "en"
+                    else "I could not find that title in TekaBiblio."
+                )
             store.remember(conversation_id, message, answer)
             return _reply(conversation_id, answer, books, tools_used, genre)
 
@@ -95,6 +136,59 @@ def run_chat(
     answer = "Sigo sin poder cerrar la consulta. Pide un estilo concreto, como terror o romantico."
     store.remember(conversation_id, message, answer)
     return _reply(conversation_id, answer, books, tools_used, genre)
+
+
+def _titles_missing(answer: str, books: list[dict]) -> bool:
+    titles = [str(book.get("title")) for book in books if book.get("title")]
+    if not titles:
+        return False
+    lowered = answer.lower()
+    return not any(title.lower() in lowered for title in titles)
+
+
+def _catalog_tool_ran(tools_used: list[dict]) -> bool:
+    return any(
+        tool.get("ok") and tool.get("name") in {"find_books", "recommend_books"}
+        for tool in tools_used
+    )
+
+
+def prefer_catalog_text(answer: str, books: list[dict], locale: str) -> str:
+    broken = (
+        "recommend_books" in answer
+        or "find_books" in answer
+        or '"parameters"' in answer
+        or answer.strip().startswith("{")
+    )
+    if not broken or not books:
+        return answer
+    return catalog_text(books, locale)
+
+
+def catalog_text(books: list[dict], locale: str) -> str:
+    lines = []
+    for book in books[:3]:
+        title = book.get("title", "")
+        parts = []
+        for copy in book.get("copies") or []:
+            branch = copy.get("branchName") or copy.get("branchId")
+            status = copy.get("status")
+            due = copy.get("dueAt")
+            if status == "AVAILABLE":
+                parts.append(f"libre en {branch}" if locale != "en" else f"free at {branch}")
+            elif status == "ON_LOAN":
+                parts.append(
+                    f"prestado en {branch}, devolucion prevista {due}"
+                    if locale != "en"
+                    else f"on loan at {branch}, expected back {due}"
+                )
+        quote = book.get("quote")
+        line = f"{title}: " + "; ".join(parts)
+        if quote:
+            line += f'. "{quote}"'
+        lines.append(line)
+    intro = "Esto es lo que hay en el catalogo:" if locale != "en" else "This is what the catalog has:"
+    return intro + "\n" + "\n".join(lines)
 
 
 def _reply(
