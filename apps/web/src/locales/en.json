@@ -118,11 +118,12 @@
     }
   },
   "assistant": {
-    "title": "Reading assistant",
+    "title": "Librarian",
+    "role": "Your catalog guide",
     "hint": "You can keep talking. Ask for a genre, a branch, or whether a title is free.",
     "placeholder": "Recommend a horror book",
     "send": "Send",
-    "launcher": "Chat",
+    "launcher": "Librarian",
     "close": "Close chat",
     "trace": "Technical detail",
     "typing": "Typing...",

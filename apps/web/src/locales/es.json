@@ -118,11 +118,12 @@
     }
   },
   "assistant": {
-    "title": "Asistente de lecturas",
+    "title": "Bibliotecario",
+    "role": "Tu guia del catalogo",
     "hint": "Puedes seguir la conversacion. Pide un estilo, pregunta por una sede o si un titulo esta libre.",
     "placeholder": "Recomiendame un libro de terror",
     "send": "Enviar",
-    "launcher": "Chat",
+    "launcher": "Bibliotecario",
     "close": "Cerrar chat",
     "trace": "Detalle tecnico",
     "typing": "Escribiendo...",

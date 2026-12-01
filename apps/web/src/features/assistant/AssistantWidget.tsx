@@ -77,12 +77,26 @@ export function AssistantWidget() {
     }
   };
 
+  const avatarSrc = `${import.meta.env.BASE_URL}bibliotecario.jpg`;
+
   return (
     <div className="chat-dock" data-testid="assistant-dock">
       {open ? (
         <section className="chat-panel" aria-label={t('assistant.title')} data-testid="assistant-panel">
           <header>
-            <strong>{t('assistant.title')}</strong>
+            <div className="chat-panel-identity">
+              <img
+                className="bibliotecario-avatar"
+                src={avatarSrc}
+                alt=""
+                width={40}
+                height={40}
+              />
+              <div>
+                <strong>{t('assistant.title')}</strong>
+                <p className="chat-panel-role">{t('assistant.role')}</p>
+              </div>
+            </div>
             <button
               type="button"
               className="chat-close"
@@ -157,10 +171,19 @@ export function AssistantWidget() {
         type="button"
         className="chat-launcher"
         aria-expanded={open}
+        aria-label={t('assistant.launcher')}
+        title={t('assistant.launcher')}
         data-testid="assistant-launcher"
         onClick={() => setOpen((value) => !value)}
       >
-        {t('assistant.launcher')}
+        <img
+          className="bibliotecario-avatar"
+          src={avatarSrc}
+          alt=""
+          width={64}
+          height={64}
+        />
+        <span className="chat-launcher-label">{t('assistant.launcher')}</span>
       </button>
     </div>
   );

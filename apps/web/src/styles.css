@@ -1367,11 +1367,59 @@ td {
 }
 
 .chat-launcher {
-  width: 64px;
-  height: 64px;
+  position: relative;
+  width: 76px;
+  height: 76px;
+  padding: 0;
   border-radius: 999px;
-  box-shadow: var(--shadow);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), transparent 42%),
+    linear-gradient(160deg, #1a9a8c, var(--accent-strong));
+  box-shadow:
+    0 14px 28px rgba(20, 33, 43, 0.22),
+    0 0 0 4px rgba(15, 118, 110, 0.14);
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chat-launcher:hover:not(:disabled) {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.4), transparent 42%),
+    linear-gradient(160deg, #1a9a8c, var(--accent-strong));
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 18px 32px rgba(20, 33, 43, 0.26),
+    0 0 0 5px rgba(15, 118, 110, 0.18);
+}
+
+.chat-launcher .bibliotecario-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+
+.chat-launcher-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 25, 32, 0.72);
+  color: #f4fffc;
+  font-size: 0.62rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bibliotecario-avatar {
+  border-radius: 999px;
 }
 
 .chat-panel {
@@ -1397,6 +1445,33 @@ td {
   padding: 12px 14px;
   background: var(--hero);
   color: var(--hero-ink);
+}
+
+.chat-panel-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chat-panel-identity .bibliotecario-avatar {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  object-position: center 18%;
+  border: 2px solid rgba(159, 232, 220, 0.45);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.25);
+}
+
+.chat-panel-identity strong {
+  display: block;
+  font-size: 0.98rem;
+}
+
+.chat-panel-role {
+  margin: 2px 0 0;
+  color: var(--hero-muted);
+  font-size: 0.78rem;
 }
 
 .chat-close {
