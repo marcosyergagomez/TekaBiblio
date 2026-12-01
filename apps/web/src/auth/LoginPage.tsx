@@ -9,6 +9,8 @@ import type { SessionState } from '../lib/types';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from './accounts';
 import { useAuth } from './AuthProvider';
 
+const loginHeroSrc = `${import.meta.env.BASE_URL}login-hero.jpg`;
+
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -51,10 +53,19 @@ export function LoginPage() {
   return (
     <div className="login-wrap" data-testid="login-page">
       <section className="login-hero">
-        <BrandMark />
-        <p className="kicker">{t('auth.kicker')}</p>
-        <h1>{t('app.name')}</h1>
-        <p className="login-aside">{t('auth.aside')}</p>
+        <img
+          className="login-hero-image"
+          src={loginHeroSrc}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
+        <div className="login-hero-copy">
+          <BrandMark />
+          <p className="kicker">{t('auth.kicker')}</p>
+          <h1>{t('app.name')}</h1>
+          <p className="login-aside">{t('auth.aside')}</p>
+        </div>
       </section>
       <div className="card login-card">
         <h2>{t('auth.loginTitle')}</h2>
